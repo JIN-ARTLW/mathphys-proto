@@ -1,8 +1,13 @@
+import { C } from '../ui/theme';
 import { isDark } from '../core/dom';
 import type { Palette } from './types';
 
-export const palette = (): Palette => { const dk = isDark(); return { dk, ink: dk ? '#eef0fa' : '#1e2235', mut: dk ? '#5d6390' : '#b8bdd0', sub: dk ? '#a3a8c8' : '#6b7090' }; };
-export const COLORS = { purple: ['#7c5cff', '#4a2fc0'], orange: ['#ff8a3d', '#c25a17'], blue: '#3e8ede', green: '#1fb38a' } as const;
+export const palette = (): Palette => ({ dk: isDark(), ink: C.ink, mut: C.mut, sub: C.sub });
+/** named colours content can ask for (viz rows `color:`, graph `color:`) → tokens */
+export const COLORS = {
+  get purple() { return [C.brand, C.brandD]; }, get orange() { return [C.accent, C.accentD]; },
+  get blue() { return C.curve; }, get green() { return C.curve2; },
+};
 
 export function roundRect(c: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
   c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();

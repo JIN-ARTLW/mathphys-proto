@@ -9,6 +9,7 @@ import { buzz } from '../fx/haptics';
 import { burst, popEl } from '../fx/juice';
 import { ui, fit, setPrimary, showFooter, FACES } from '../ui/shell';
 import { router } from './router';
+import { skin } from '../skins';
 import { homeScreen } from './home';
 import { lessonScreen } from './lesson';
 
@@ -16,7 +17,7 @@ export function resultScreen(s: Session, win: boolean) {
   ui.sheet.className = 'sheet'; ui.header.classList.add('hide');
   const streak = win ? progress.finishLesson(s.lesson.id, s.xp, s.accuracy) : progress.get().streak;
   const sec = Math.round((Date.now() - s.startedAt) / 1000);
-  ui.main.innerHTML = `<div class="res"><p class="big" id="face">${win ? FACES.party : FACES.sad}</p><h1>${win ? '레슨 완료!' : '하트가 다 떨어졌어요'}</h1><p class="sub">${win ? `연속 ${streak}일째예요` : '아래 오개념을 한 번 읽고 다시 도전해요'}</p>
+  ui.main.innerHTML = `<div class="res">${skin().result(win, s.xp)}<h1>${win ? '레슨 완료!' : '하트가 다 떨어졌어요'}</h1><p class="sub">${win ? `연속 ${streak}일째예요` : '아래 오개념을 한 번 읽고 다시 도전해요'}</p>
    <div class="grid"><div class="stt"><small>획득 XP</small><span data-n="${s.xp}">0</span></div><div class="stt"><small>정확도</small><span data-n="${s.accuracy}" data-u="%">0</span></div><div class="stt"><small>최대 콤보</small><span data-n="${s.maxCombo}">0</span></div><div class="stt"><small>걸린 시간</small><span>${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}</span></div></div>
    ${s.mis.length ? `<div class="mis"><h2>이번에 잡아낸 오개념</h2><ul>${s.mis.map(m => `<li><b>${esc(m.tag)}</b> · ${rich(m.fb)}</li>`).join('')}</ul></div>` : `<div class="mis"><h2>오개념 0개</h2><p style="margin:0;font-size:14.5px">한 번도 안 틀렸어요. 다음 레슨으로 가도 좋아요.</p></div>`}
    ${s.gaps.length ? `<div class="gapb"><h2>이번에 메운 기초 ${s.gaps.length}개</h2><p>${s.gaps.map(id => esc(content.bridge(id)?.short ?? id)).join(' · ')}</p></div>` : ''}

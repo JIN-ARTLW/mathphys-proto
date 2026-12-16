@@ -5,6 +5,7 @@ units:
   - id: shm
     title: 단진동
     tag: 고전역학 · 1단원
+    en: simple harmonic motion
     lessons:
       - { id: osc-1, title: 용수철의 힘 }
       - { id: osc-2, title: 속도 = 기울기 }
@@ -14,6 +15,7 @@ units:
   - id: damp
     title: 감쇠와 공명
     tag: 고전역학 · 2단원
+    en: damping & resonance
     lessons:
       - { id: damp-1, title: 감쇠 진동 }
       - { id: damp-2, title: 강제 진동 · 공명 }

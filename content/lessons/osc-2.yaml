@@ -40,12 +40,12 @@ cards:
   - id: graph
     type: concept
     tag: 새 개념 · 속도 = 기울기
-    prompt: 상자의 <b>위치</b>를 시간에 따라 그린 그래프예요. 왼쪽 막대의 상자가 실제 위치예요. 보라 점을 끌어 보세요.
+    prompt: 상자의 <b>위치</b>를 시간에 따라 그린 그래프예요. 왼쪽 막대의 상자가 실제 위치예요. 파란 점을 끌어 보세요.
     viz: { type: graph, height: 200, minHeight: 96, fn: cos, label: x, color: blue, rail: true, t0: 1, dt: 1.5 }
     controls:
       - { param: dt, label: 간격, tex: '\Delta t', min: 0.02, max: 2, step: 0.01, value: 1.5, aria: 시간 간격 }
     steps:
-      - 그래프 위의 두 점을 보라 직선이 잇고 있어요. <b>가로</b>로 간 만큼이 걸린 시간 $\Delta t$예요.
+      - 그래프 위의 두 점을 파란 직선이 잇고 있어요. <b>가로</b>로 간 만큼이 걸린 시간 $\Delta t$예요.
       - <b>세로</b>로 간 만큼은 움직인 거리 $\Delta x$예요.
       - text: 그러니까 평균 속도 $\dfrac{\Delta x}{\Delta t}$는 "세로 ÷ 가로", 이 직선의 <b>기울기</b>예요.
         bridges: [slope]
@@ -81,7 +81,7 @@ cards:
       - { param: dt, label: 간격, tex: '\Delta t', min: 0.02, max: 2, step: 0.01, value: 1.5, aria: 시간 간격 }
     steps:
       - 구간이 짧을수록 "그 순간"에 가까워져요. 그래서 $\Delta t$를 점점 줄여 볼게요.
-      - text: 보세요! 구간이 아주 짧아지자 보라 직선이 <b>주황 점선</b>과 겹쳤어요.
+      - text: 보세요! 구간이 아주 짧아지자 파란 직선이 <b>주황 점선</b>과 겹쳤어요.
         do: shrinkDt
       - 주황 점선은 그 점에서 곡선에 살짝 닿기만 하는 직선, <b>접선</b>이에요.
       - 그래서 <b>순간 속도 = 접선의 기울기</b>예요.
@@ -117,7 +117,7 @@ cards:
   - id: flat
     type: slots
     tag: 그래프 읽기 · 꼭대기
-    prompt: 보라 점이 곡선의 <b>꼭대기</b>에 있어요. 상자가 가장 멀리 간 순간이에요. 이때 속도는?
+    prompt: 파란 점이 곡선의 <b>꼭대기</b>에 있어요. 상자가 가장 멀리 간 순간이에요. 이때 속도는?
     viz: { type: graph, height: 170, minHeight: 120, fn: sin, label: x, color: blue, rail: true, t0: 1.5708, dt: 0.02, hide: true, onAnswer: reveal }
     template: [{ text: '이 순간 속도는' }, slot]
     blocks:

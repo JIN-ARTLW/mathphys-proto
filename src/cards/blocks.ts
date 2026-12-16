@@ -1,3 +1,4 @@
+import { C } from '../ui/theme';
 /** Formula blocks: tap or drag into slots, tap a placed block to take it out. Shared by every block card. */
 import type { Block, Template } from '../content/schema';
 import { K } from '../math/tex';
@@ -50,7 +51,7 @@ export function mountBlocks(main: HTMLElement, blocks: Block[], opts: { tutorial
     const chip = s.firstElementChild as HTMLElement, n = placeN++; tighten();
     const land = () => {
       chip.style.opacity = ''; sfx.snap(n); buzz(12);
-      const [x, y] = center(chip); burst(x, y, 10, ['#7c5cff', '#ffffff', '#ffc83d'], .55); ring(x, y, '#7c5cff', Math.max(90, chip.offsetWidth * 1.6));
+      const [x, y] = center(chip); burst(x, y, 10, [C.brand, C.white, C.gold], .55); ring(x, y, C.brand, Math.max(90, chip.offsetWidth * 1.6));
       if (!RM) { chip.animate([{ transform: 'scale(1.4,.65)' }, { transform: 'scale(.86,1.18)' }, { transform: 'scale(1.07,.94)' }, { transform: 'none' }], { duration: 340, easing: 'ease-out' }); s.animate([{ transform: 'scale(.9)' }, { transform: 'scale(1.06)' }, { transform: 'none' }], { duration: 280 }); }
     };
     if (!from || RM) { land(); return; }

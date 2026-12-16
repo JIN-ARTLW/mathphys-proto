@@ -196,6 +196,10 @@ export const CourseSchema = z.strictObject({
     id: Id,
     title: z.string(),
     tag: z.string(),
+    /** optional English name; some skins print it as a subtitle */
+    en: z.string().optional(),
+    /** album sleeve colour on the home screen (#rrggbb); default is the brand colour */
+    color: z.string().regex(/^#[0-9a-f]{6}$/i, '색은 #rrggbb 형식이에요').optional(),
     lessons: z.array(z.strictObject({ id: Id, title: z.string(), short: z.string().optional() })).min(1),
   })).min(1),
 });

@@ -1,3 +1,4 @@
+import { C } from '../ui/theme';
 /** Fix card: find the wrong line in a derivation (phase 0), then rebuild it with blocks (phase 1). */
 import type { Card } from '../content/schema';
 import type { CardView, CardEnv } from './types';
@@ -29,7 +30,7 @@ export function fixCard(c: F, env: CardEnv): CardView {
         if (pick === wrong) {
           const ln = $(`.ln[data-l="${wrong}"]`, main)!; ln.classList.add('badl'); sfx.thump(); buzz(25);
           ln.animate([{ transform: 'scale(1.08)' }, { transform: 'scale(1.08)', offset: .6 }, { transform: 'none' }], { duration: 200 });
-          setTimeout(() => { const [x, y] = center(ln); burst(x, y, 22, ['#f0506e', '#ffc83d', '#ffffff'], .9); ring(x, y, '#f0506e', 220); stamp('찾았다!', x, y); shake(ui.app, 5); face(FACES.focus); }, 120);
+          setTimeout(() => { const [x, y] = center(ln); burst(x, y, 22, [C.bad, C.gold, C.white], .9); ring(x, y, C.bad, 220); stamp('찾았다!', x, y); shake(ui.app, 5); face(FACES.focus); }, 120);
           return { kind: 'found' };
         }
         return { kind: 'verdict', verdict: { ok: false, mis: c.wrongPick.mis, fb: c.wrongPick.fb }, explain: '', answer: c.wrongPick.answer, bridges: c.bridges, chosen: [] };

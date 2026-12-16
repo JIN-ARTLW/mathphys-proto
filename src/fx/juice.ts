@@ -1,3 +1,4 @@
+import { C } from '../ui/theme';
 /** Game-feel effects: particles, stamps, shakes, toasts. Pure presentation, no game state. */
 import { $, RM, center } from '../core/dom';
 
@@ -10,7 +11,7 @@ let parts: P[] = [], running = false;
 const sizeFx = () => { const d = devicePixelRatio || 1; fx.width = innerWidth * d; fx.height = innerHeight * d; fc.setTransform(d, 0, 0, d, 0, 0); };
 addEventListener('resize', sizeFx); sizeFx();
 
-export function burst(x: number, y: number, n = 28, cols = ['#ffc83d', '#1fb38a', '#7c5cff', '#ff8a3d', '#ffffff'], pow = 1) {
+export function burst(x: number, y: number, n = 28, cols = [C.gold, C.ok, C.brand, C.accent, C.white], pow = 1) {
   if (RM) return;
   for (let i = 0; i < n; i++) {
     const a = Math.random() * Math.PI * 2, s = (3 + Math.random() * 7) * pow;
@@ -33,7 +34,7 @@ export function floatTxt(t: string, x: number, y: number, cls = 'xpf', dur = 100
   const d = document.createElement('div'); d.className = cls; d.textContent = t; d.style.left = x + 'px'; d.style.top = y + 'px'; document.body.appendChild(d);
   d.animate([{ transform: 'translate(-50%,-50%) scale(.4)', opacity: 0 }, { transform: 'translate(-50%,-80%) scale(1.3)', opacity: 1, offset: .22 }, { transform: 'translate(-50%,-50%) translateY(-70px) scale(1)', opacity: 0 }], { duration: RM ? 10 : dur, easing: 'cubic-bezier(.2,.9,.3,1)' }).onfinish = () => d.remove();
 }
-export function ring(x: number, y: number, col = '#7c5cff', size = 120) {
+export function ring(x: number, y: number, col = C.brand, size = 120) {
   if (RM) return;
   const d = document.createElement('div'); d.className = 'ring'; d.style.borderColor = col; document.body.appendChild(d);
   const T = `translate(${x}px,${y}px) translate(-50%,-50%)`;

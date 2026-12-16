@@ -1,3 +1,4 @@
+import { C } from '../ui/theme';
 /** Lesson screen: shows one card at a time from the Session and turns card outcomes into game feel. */
 import { content } from '../content';
 import { Session } from '../core/session';
@@ -85,7 +86,7 @@ export function lessonScreen(lessonId: string, startCard?: string) {
       await sleep(130); zone.classList.remove('flash'); zone.style.transform = '';
       const gain = s.correct(boss);
       sfx.ok(s.combo);
-      const [x, y] = center(zone); burst(x, y, boss ? 80 : 36, undefined, boss ? 1.6 : 1.1); ring(x, y, '#1fb38a', zone.offsetWidth);
+      const [x, y] = center(zone); burst(x, y, boss ? 80 : 36, undefined, boss ? 1.6 : 1.1); ring(x, y, C.ok, zone.offsetWidth);
       stamp(boss ? '격파!' : ['정답!', '좋아요!', '완벽!'][Math.random() * 3 | 0], x, y); shake(ui.app, boss ? 14 : 7);
       face(s.combo >= 3 ? FACES.party : FACES.happy); header(); if (s.combo >= 2) popEl($('#combo'), 2);
       const xpc = $('#xpc')!;

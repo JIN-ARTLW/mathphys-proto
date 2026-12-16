@@ -45,6 +45,10 @@ src/main.ts ─▶ screens/ (home · lesson · result) ─▶ cards/ (one module
 
 **Native app (later):** call `storage.use(...)` and `haptics.use(...)` with Capacitor's Preferences and Haptics. Nothing else changes.
 
+## Look
+
+All colours and fonts are in `src/styles/tokens.css` (the current skin is "LP shop": cobalt sleeve, yellow sticker, vermilion accent, Black Han Sans + IBM Plex Sans KR). Canvas figures and effects read the same tokens through `src/ui/theme.ts`, so changing the look means editing that one file. Album and record pictures are in `src/ui/art.ts`. A unit can set its own sleeve colour with `color:` in the course file. Older looks are kept in `archive/`.
+
 ## Rules
 
 - **No scrolling.** Every screen fits inside 375×580. When it overflows, `fit()` steps down to the denser `t1` and `t2` layouts. A canvas uses `height`/`minHeight` to shrink first.

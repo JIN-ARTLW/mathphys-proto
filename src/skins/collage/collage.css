@@ -1,0 +1,164 @@
+/*
+ * Skin "collage" · editorial collage.
+ * Warm paper, black ink, one coral accent (plus a little ochre). Heavy sans against italic serif,
+ * letter-spaced captions, crop marks, hairline construction lines. Nothing tilted, nothing loud.
+ */
+:root[data-skin=collage]{
+  --bg:light-dark(#ede5d6,#1a1815);
+  --ink:light-dark(#1f1c18,#ece4d6);
+  --mut:light-dark(#71695d,#a39b8d);
+  --grid:light-dark(#b3a994,#5a544a);
+  --line:light-dark(#d5cab5,#36322b);
+  --soft:light-dark(#f4eee2,#23201c);       /* panels, canvas ground */
+  --blk:light-dark(#f8f3e9,#29251f);        /* block tiles */
+  --edge:light-dark(#1f1c18,#ece4d6);
+  --hair:light-dark(rgba(31,28,24,.22),rgba(236,228,214,.2));
+
+  --brand:light-dark(#3f4c58,#9fb0bf);  --brand-d:#2b3540; --brand-ink:light-dark(#3f4c58,#b4c3d0);
+  --accent:#e0603f; --accent-d:#b4472b; --accent-ink:light-dark(#c4502f,#f08c70);
+  --gold:#c99a3a;   --gold-ink:#2e2208;
+  --ok:#5f7a45;     --ok-d:#475c33;     --ok-ink:light-dark(#4d6637,#a9c58d);
+  --bad:#c4492e;    --bad-d:#933520;
+  --teal:light-dark(#4d6a6c,#93b5b7);   --teal-d:#3a5254;
+  --curve:light-dark(#1f1c18,#ece4d6);  --curve2:#5f7a45;
+  --eye:#1f1c18; --white:#fffaf0;
+  --tint:light-dark(#e5dccb,#2d2924);
+
+  --radius:6px;
+  --display:"IBM Plex Sans KR",system-ui,sans-serif; --dw:700;
+  --serif:"Instrument Serif","Noto Serif KR",serif;
+  --kserif:"Noto Serif KR",serif;
+  --mono:"IBM Plex Mono","IBM Plex Sans KR",monospace;
+  --body:"IBM Plex Sans KR",system-ui,sans-serif;
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .25 0 0 0 0 .2 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+[data-skin=collage] body{background:var(--bg) var(--grain)}
+[data-skin=collage] footer{border-top:1px solid var(--hair);background:transparent}
+
+/* small letter-spaced captions */
+[data-skin=collage] :is(.tag,.cap,.trk .st,.stt small,.xpc,.hintb,.gl small){letter-spacing:.12em}
+
+/* buttons: pills */
+[data-skin=collage] .btn{border:0;border-radius:999px;background:var(--accent);color:#fffaf0;box-shadow:0 8px 18px -10px rgba(180,71,43,.7);font:500 17px var(--body);letter-spacing:.01em}
+[data-skin=collage] .btn:active{transform:translateY(1px);box-shadow:0 3px 8px -6px rgba(180,71,43,.7)}
+[data-skin=collage] .btn.pur{background:var(--ink);color:var(--bg);box-shadow:none}
+[data-skin=collage] .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--hair);box-shadow:none}
+[data-skin=collage] .btn.teal{background:var(--teal-d);box-shadow:none}
+
+/* header */
+[data-skin=collage] .bar{height:3px;border:0;border-radius:0;background:var(--hair)}
+[data-skin=collage] .bar i{background:var(--accent)}
+[data-skin=collage] .bar.fire i{background:var(--accent);animation:none}
+[data-skin=collage] .xpc{background:none;border:1px solid var(--hair);color:var(--ink);font:500 12px var(--mono)}
+[data-skin=collage] .hearts{font:500 15px var(--mono);color:var(--accent-ink)}
+
+/* card head */
+[data-skin=collage] .tag{font:500 12px var(--body);color:var(--accent-ink);display:flex;align-items:center;gap:8px}
+[data-skin=collage] .tag::before{content:"";width:18px;height:1px;background:currentColor;flex:none}
+[data-skin=collage] .face{color:var(--mut);font-size:13px}
+[data-skin=collage] .bub{border:0;border-left:1px solid var(--ink);border-radius:0;background:transparent;padding:2px 0 2px 12px;font-weight:400}
+[data-skin=collage] .bub::before{content:none}
+[data-skin=collage] .bub b{font-weight:700}
+[data-skin=collage] .hintb{background:none;border:1px solid var(--hair);box-shadow:none;color:var(--ink);font:500 12px var(--body)}
+[data-skin=collage] .hintb:active{transform:none;background:var(--tint)}
+[data-skin=collage] .hintbox{background:var(--soft);border-left:2px solid var(--gold);border-radius:0}
+[data-skin=collage] .gl{border:1px solid var(--hair);background:transparent;border-radius:999px}
+
+/* figures and panels: hairlines and crop marks */
+[data-skin=collage] canvas.sim{background:var(--soft);border-radius:0;outline:1px solid var(--hair)}
+[data-skin=collage] .stp{border:0;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair);border-radius:0;background:transparent;padding:10px 2px}
+[data-skin=collage] .dot{background:var(--hair)}[data-skin=collage] .dot.on{background:var(--accent)}
+[data-skin=collage] .eq{background-color:var(--soft);border:0;border-radius:0;
+  background-image:linear-gradient(var(--ink),var(--ink)),linear-gradient(var(--ink),var(--ink)),linear-gradient(var(--ink),var(--ink)),linear-gradient(var(--ink),var(--ink));
+  background-size:12px 1px,1px 12px,12px 1px,1px 12px;background-position:0 0,0 0,100% 100%,100% 100%;background-repeat:no-repeat}
+[data-skin=collage] .sl b,[data-skin=collage] .tout{color:var(--accent-ink)}
+
+/* formula blocks: paper chips with a hairline */
+[data-skin=collage] .blk{border:1px solid var(--hair);border-radius:4px;background:var(--blk);box-shadow:0 1px 0 var(--hair),0 6px 14px -12px rgba(0,0,0,.5)}
+[data-skin=collage] .blk:active{transform:translateY(1px);box-shadow:0 1px 0 var(--hair)}
+[data-skin=collage] .blk.card{box-shadow:0 1px 0 var(--hair)}
+[data-skin=collage] .fly{box-shadow:0 16px 30px -14px rgba(0,0,0,.45)}
+[data-skin=collage] .slot{border:1px dashed var(--grid);border-radius:4px;background:transparent}
+[data-skin=collage] .slot.hov{background:var(--tint)}
+[data-skin=collage] .slot.okf .blk{border-color:var(--ok);box-shadow:inset 0 -2px 0 var(--ok)}
+[data-skin=collage] .slot.badf .blk{border-color:var(--bad);box-shadow:inset 0 -2px 0 var(--bad);color:var(--bad)}
+[data-skin=collage] .ln{border:0;border-bottom:1px solid var(--hair);border-radius:0;background:transparent;box-shadow:none}
+[data-skin=collage] .ln .n{font:500 12px var(--mono);color:var(--accent-ink)}
+[data-skin=collage] .ln.sel{background:var(--tint);box-shadow:inset 2px 0 0 var(--accent)}
+[data-skin=collage] .ln.badl{background:transparent;color:var(--bad);box-shadow:inset 2px 0 0 var(--bad)}
+[data-skin=collage] .onum{background:none;border:1px solid var(--ink);color:var(--ink);font:500 12px var(--mono)}
+[data-skin=collage] .top.bossr{background:none;border:1px solid var(--ink);border-radius:0}
+[data-skin=collage] .top.bossr .tag{color:var(--accent-ink)}
+
+/* answer sheet: paper with a coloured rule on top */
+[data-skin=collage] .sheet{background:var(--soft) var(--grain);color:var(--ink);border-top:3px solid var(--ok)}
+[data-skin=collage] .sheet.ok{background:var(--soft) var(--grain);border-top-color:var(--ok)}
+[data-skin=collage] .sheet.bad{background:var(--soft) var(--grain);border-top-color:var(--bad)}
+[data-skin=collage] .sheet h3{font:900 25px/1.1 var(--kserif)}
+[data-skin=collage] .sheet.ok h3{color:var(--ok-ink)}[data-skin=collage] .sheet.bad h3{color:var(--accent-ink)}
+[data-skin=collage] .sheet h3 em{background:none;border:1px solid currentColor;color:inherit;font:500 12px var(--mono);letter-spacing:.1em}
+[data-skin=collage] .sheet .btn{background:var(--ink);color:var(--bg);box-shadow:none}
+[data-skin=collage] .sheet.bad .btn{background:var(--accent);color:#fffaf0}
+[data-skin=collage] .toast{border-radius:999px;background:var(--ink);color:var(--bg);font:500 13px var(--body)}
+
+/* floating text and stamps */
+[data-skin=collage] .stamp{font:500 20px var(--mono);letter-spacing:.2em;color:var(--accent);background:var(--soft);border:1.5px solid var(--accent);border-radius:999px;padding:6px 18px;box-shadow:none;left:0;top:0}
+[data-skin=collage] .xpf{font:italic 400 34px var(--serif);color:var(--accent);-webkit-text-stroke:0}
+[data-skin=collage] .bossf{font:italic 400 54px var(--serif);color:var(--accent);-webkit-text-stroke:0}
+
+/* ---------- home ---------- */
+[data-skin=collage] .ed{display:flex;flex-direction:column;min-height:0}
+[data-skin=collage] .ed .cap{display:flex;gap:10px;align-items:center;margin:0;font:500 11px var(--mono);color:var(--mut);text-transform:uppercase}
+[data-skin=collage] .ed .cap b{font-weight:500;color:var(--accent-ink);display:flex;align-items:center;gap:8px}
+[data-skin=collage] .ed .cap b::before{content:"";width:18px;height:1px;background:currentColor}
+[data-skin=collage] .ed h1{margin:8px 0 10px;font:700 clamp(40px,12.5vw,52px)/1 var(--display);letter-spacing:-.04em}
+[data-skin=collage] .ed h1 em{display:block;font:italic 400 clamp(27px,8.4vw,35px)/1.05 var(--serif);letter-spacing:-.01em;margin-top:2px}
+[data-skin=collage] .ed h1 i{display:inline-block;width:.22em;height:.22em;border-radius:50%;background:var(--accent);margin-left:.05em}
+[data-skin=collage] .plate{position:relative;margin:0;padding:16px 0 0;flex:0 1 auto}
+[data-skin=collage] .plate svg{display:block;width:100%;height:150px;max-height:150px}
+[data-skin=collage] .plate .cap{position:absolute;top:0;left:18px;right:18px;justify-content:space-between;font-size:10px}
+[data-skin=collage] .plate::before,[data-skin=collage] .plate::after{content:"";position:absolute;top:2px;width:12px;height:12px;border-top:1px solid var(--ink)}
+[data-skin=collage] .plate::before{left:0;border-left:1px solid var(--ink)}
+[data-skin=collage] .plate::after{right:0;border-right:1px solid var(--ink)}
+[data-skin=collage] .stats{display:flex;align-items:center;gap:14px;margin:12px 0 8px}
+[data-skin=collage] .stat{display:flex;align-items:center;gap:7px;font:500 10.5px/1.2 var(--body);color:var(--mut);letter-spacing:.08em}
+[data-skin=collage] .stat b{width:34px;height:34px;border-radius:50%;border:1px solid var(--ink);display:grid;place-items:center;font:500 12px var(--mono);color:var(--ink);letter-spacing:0;flex:none}
+[data-skin=collage] .stat:nth-child(2) b{border-style:dashed}
+[data-skin=collage] .stat:nth-child(3) b{border:1px dashed var(--accent);color:var(--accent-ink)}
+[data-skin=collage] .stats button{margin-left:auto;border:1px solid var(--hair);background:none;border-radius:999px;padding:3px 11px;font:500 11px var(--body);letter-spacing:.08em;color:var(--mut);min-height:30px;cursor:pointer}
+[data-skin=collage] .tracks{border-top:1px solid var(--ink)}
+[data-skin=collage] .trk{border-bottom:1px solid var(--hair);font:500 16px var(--body)}
+[data-skin=collage] .trk .no{font:500 12px var(--mono);color:var(--accent-ink);width:22px}
+[data-skin=collage] .trk .st{font:500 11px var(--body);color:var(--mut)}
+[data-skin=collage] .trk.done .st{color:var(--ok-ink);font-weight:500}
+[data-skin=collage] .trk.cur{background:none;font-weight:700}
+[data-skin=collage] .trk.cur .nm::after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--accent);margin-left:8px;vertical-align:middle}
+[data-skin=collage] .trk.cur .st{background:var(--ink);color:var(--bg);border-radius:999px;padding:3px 10px;font-weight:500}
+[data-skin=collage] .trk.lock .no{color:var(--mut)}
+[data-skin=collage] .note{font:500 10px var(--mono);letter-spacing:.12em}
+[data-skin=collage] main.t1 .ed h1{font-size:40px;margin-bottom:6px}[data-skin=collage] main.t1 .ed h1 em{font-size:26px}
+[data-skin=collage] main.t1 .plate svg{height:118px}
+[data-skin=collage] main.t2 .ed h1{font-size:34px;margin:4px 0 4px}[data-skin=collage] main.t2 .ed h1 em{display:inline;font-size:24px;margin-left:6px}
+[data-skin=collage] main.t2 .plate svg{height:92px}
+[data-skin=collage] main.t2 .stats{margin:8px 0 4px}[data-skin=collage] main.t2 .stat b{width:28px;height:28px;font-size:11px}
+
+/* ---------- result ---------- */
+[data-skin=collage] .res .badge{width:min(48vw,176px);aspect-ratio:1;margin:0 auto;display:block}
+[data-skin=collage] main.t2 .res .badge{width:112px}
+[data-skin=collage] .res h1{font:900 30px/1.1 var(--kserif);letter-spacing:-.02em}
+[data-skin=collage] .grid{border-top:1px solid var(--ink);border-bottom:1px solid var(--hair)}
+[data-skin=collage] .stt+.stt{border-left:1px solid var(--hair)}
+[data-skin=collage] .stt small{font-size:10.5px}
+[data-skin=collage] .stt span{font:italic 400 30px var(--serif)}
+[data-skin=collage] .mis{background:var(--soft);border:0;border-left:2px solid var(--accent);border-radius:0}
+[data-skin=collage] .gapb{background:var(--soft);border-radius:0;border-left:2px solid var(--teal)}
+
+/* ---------- bridges ---------- */
+[data-skin=collage] .brh{border-bottom:1px solid var(--ink)}
+[data-skin=collage] .brh .tag{color:var(--teal)}
+[data-skin=collage] .brh h2{font:900 20px/1.25 var(--kserif)}
+[data-skin=collage] .gc{border-radius:999px}
+[data-skin=collage] .bo{border:1px solid var(--hair);border-radius:4px;box-shadow:none;background:var(--blk)}
+[data-skin=collage] .bo.ok{border-color:var(--ok);color:var(--ok-ink);box-shadow:inset 0 -2px 0 var(--ok)}
+[data-skin=collage] .bo.bad{border-color:var(--bad);color:var(--bad);box-shadow:inset 0 -2px 0 var(--bad)}

@@ -1,0 +1,45 @@
+/*
+ * Skin "lp" · record shop.
+ * Flat colour fields like printed record sleeves: cobalt sleeve, yellow price sticker,
+ * vermilion accent, ink outlines with a hard print shadow. Change the look here only.
+ */
+:root[data-skin=lp]{
+  --bg:light-dark(#fafaf7,#121214);
+  --ink:light-dark(#161616,#f2f1ec);
+  --mut:light-dark(#66645e,#a6a49d);
+  --grid:light-dark(#c9c7c0,#4a4950);           /* canvas axes, dashed guides */
+  --line:light-dark(#e3e1da,#2c2c31);
+  --soft:light-dark(#f0efe9,#1c1c20);           /* panels, canvas ground */
+  --blk:light-dark(#ffffff,#1f1f24);            /* block tiles */
+  --edge:light-dark(#161616,#e9e7e0);           /* outlines + print shadow */
+
+  --brand:#2742d8;  --brand-d:#1a2c99;  --brand-ink:light-dark(#2742d8,#9aa9ff);
+  --accent:#ff5a2c; --accent-d:#c23a14; --accent-ink:light-dark(#d9431a,#ff8a66);
+  --gold:#ffc61a;   --gold-ink:#3a2a00;
+  --ok:#0f9a74;     --ok-d:#0a6e53;     --ok-ink:light-dark(#0b7357,#6fe0bd);
+  --bad:#e5384f;    --bad-d:#a8202f;
+  --teal:light-dark(#0b7f86,#5cd0d6);   --teal-d:#075a5f;
+  --curve:light-dark(#161616,#f2f1ec);  /* the x(t) line, drawn like ink on paper */
+  --curve2:#0f9a74;
+  --eye:#161616; --white:#ffffff;
+  --tint:light-dark(#eef0ff,#20243f);
+
+  --sleeve:var(--brand);                 /* home cover colour (per unit later) */
+  --radius:14px;
+  --display:"Black Han Sans","IBM Plex Sans KR",sans-serif;
+  --body:"IBM Plex Sans KR",system-ui,sans-serif;
+}
+
+/* components only this skin has */
+[data-skin=lp] .stamp{font:400 46px var(--display);color:var(--white);background:var(--accent);border:3px solid var(--eye);border-radius:10px;padding:0 14px;box-shadow:0 5px 0 var(--eye);left:0;top:0}
+[data-skin=lp] .album{position:relative;isolation:isolate;flex:0 1 230px;min-height:150px;margin:0 -2px}
+[data-skin=lp] .album svg{display:block;width:100%;height:100%}
+[data-skin=lp] .album .sleeve{position:absolute;inset:0 26% 0 0;background:var(--sleeve);border:2px solid var(--edge);border-radius:6px;box-shadow:0 6px 0 var(--edge);overflow:hidden;color:#fff;padding:14px 16px;display:flex;flex-direction:column;justify-content:flex-end}
+[data-skin=lp] .album .sleeve svg{position:absolute;inset:0;width:100%;height:100%}
+[data-skin=lp] .album h1{position:relative;margin:0;font:400 clamp(34px,11vw,48px)/1.05 var(--display);color:#fff}
+[data-skin=lp] .album .sub{position:relative;margin:2px 0 0;color:rgba(255,255,255,.82);font-size:14px}
+[data-skin=lp] .album .disc{position:absolute;top:6%;bottom:6%;right:0;aspect-ratio:1;z-index:-1}
+[data-skin=lp] .price{position:absolute;right:20%;top:-10px;width:66px;height:66px;border-radius:50%;background:var(--gold);color:var(--gold-ink);border:2px solid var(--edge);display:grid;place-content:center;text-align:center;transform:rotate(12deg);z-index:2;line-height:1}
+[data-skin=lp] .price b{font:400 21px var(--display)}.price small{font:700 12px var(--body)}
+[data-skin=lp] .res .rec{width:min(46vw,170px);aspect-ratio:1;margin:0 auto 6px;display:block}
+[data-skin=lp] .res .rec .spin{transform-origin:50% 50%;animation:spin 3.2s linear infinite}

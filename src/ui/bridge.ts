@@ -1,3 +1,4 @@
+import { C } from './theme';
 /**
  * 기초 다리: "모르겠어요?" opens the missing basic right where the learner got stuck.
  * Bridges stack (a bridge page can link a deeper bridge) and end with a check question
@@ -90,7 +91,7 @@ function draw() {
     const opt = b.check.options[+o.dataset.o!], fb = $('#bqf', ui.bridge)!;
     if (opt.correct) {
       f.solved = true; o.classList.add('ok'); sfx.ok(2); buzz(25);
-      const [x, y] = center(o); burst(x, y, 26, ['#0e8496', '#1fb38a', '#ffc83d', '#ffffff'], .9); stamp('이해 완료!', x, y);
+      const [x, y] = center(o); burst(x, y, 26, [C.teal, C.ok, C.gold, C.white], .9); stamp('이해 완료!', x, y);
       fb.className = 'bqf ok'; fb.innerHTML = `<b>맞아요!</b> ${rich(b.check.explain)}`;
       const bn = $('#brn', ui.bridge)!; bn.textContent = '이해했어요 · 돌아가기'; popEl(bn, 1.08);
     } else {
