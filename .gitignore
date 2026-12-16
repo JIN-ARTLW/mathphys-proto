@@ -1,0 +1,8 @@
+node_modules
+dist
+src/generated
+# local only: snapshots (history lives in git now) and editor/app settings
+archive/
+.claude/
+.DS_Store
+*.local

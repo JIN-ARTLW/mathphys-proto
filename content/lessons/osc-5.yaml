@@ -1,0 +1,147 @@
+# 단진동 5: 에너지
+id: osc-5
+title: 에너지
+minutes: 6
+cards:
+  - id: work
+    type: concept
+    tag: 새 개념 · 일
+    prompt: 무언가를 밀어 움직이면 에너지를 넣어준 거예요. 그 양을 계산해 볼게요.
+    steps:
+      - 물체를 힘 $F$로 밀어서 거리 $d$만큼 옮기면, 그만큼 에너지를 넣어준 거예요. 이걸 <b>일</b>이라고 해요.$$W=F\times d$$
+      - 예를 들어 <b>2N</b>의 힘으로 <b>3m</b> 밀면$$W=2\times3=6$$6J(줄)의 일을 한 거예요.
+
+  - id: wq
+    type: slots
+    tag: 계산 · 일
+    prompt: <b>5N</b>의 힘으로 상자를 <b>4m</b> 밀었어요. 한 일은?
+    template: [{ tex: 'W=' }, slot, { text: J }]
+    blocks:
+      - { id: '20', tex: '20' }
+      - id: '9'
+        tex: '9'
+        mis: 곱하기 대신 더하기
+        fb: 일은 힘 <b>×</b> 거리예요. $5\times4$.
+      - id: q
+        tex: '1.25'
+        mis: 곱하기 대신 나누기
+        fb: 나누는 게 아니라 <b>곱해요</b>. $5\times4$.
+    answers: [['20']]
+    answer: $5\times4=20$ J
+    hints: [힘 × 거리예요.]
+    explain: $W=F\times d=5\times4=20$ J.
+
+  - id: spring
+    type: concept
+    tag: 새 개념 · 탄성 에너지
+    prompt: 슬라이더로 용수철을 늘려 보세요. 그래프는 늘린 길이 $x$에 따라 필요한 힘 $kx$예요.
+    viz: { type: workArea, height: 160, minHeight: 92, x: 1 }
+    controls:
+      - { param: x, label: 늘린 길이, tex: x, min: 0.1, max: 1.5, step: 0.05, value: 1, aria: 늘린 길이 x }
+    steps:
+      - 용수철은 늘릴수록 힘이 커져요. 힘이 계속 변하니까 그냥 힘 × 거리로 곱할 수가 없어요.
+      - 그래서 잘게 나눠요. 짧은 구간마다 (그때의 힘 × 짧은 거리)는 주황 막대 하나의 <b>넓이</b>예요.
+      - 막대들을 모두 더하면 <b>그래프 아래 넓이</b>가 돼요. 일 = 그래프 아래 넓이예요.
+      - 그래프 아래는 밑변 $x$, 높이 $kx$인 <b>삼각형</b>이에요.$$W=\tfrac12\times x\times kx=\tfrac12 kx^2$$
+      - 이만큼의 에너지가 늘어난 용수철에 저장돼요. 이걸 <b>탄성 에너지</b>라고 해요.
+
+  - id: e2x
+    type: slots
+    tag: 예측 · 탄성 에너지
+    prompt: 용수철을 <b>2배 더 멀리</b> 늘리면, 저장되는 탄성 에너지는?
+    template: [{ text: '탄성 에너지가' }, slot]
+    blocks:
+      - { id: x4, text: 4배가 돼요 }
+      - id: x2
+        text: 2배가 돼요
+        mis: 힘과 에너지 혼동
+        fb: <b>힘</b>은 2배가 맞아요. 그런데 삼각형의 밑변도 2배, 높이도 2배라서 넓이는 2 × 2 = 4배예요.
+      - id: same
+        text: 그대로예요
+        mis: 힘과 늘어난 길이의 관계
+        fb: 더 늘리면 삼각형이 커져요. 에너지도 커져요.
+      - id: x8
+        text: 8배가 돼요
+        mis: 거듭제곱 차수
+        fb: $\tfrac12 kx^2$은 $x$의 <b>제곱</b>이라 $2^2=4$배예요.
+    answers: [[x4]]
+    answer: 4배가 돼요
+    hints:
+      - 삼각형의 밑변과 높이가 각각 몇 배가 될까요?
+    explain: 밑변 2배 × 높이 2배 = 넓이 4배. $\tfrac12 kx^2$에서 $x$가 2배면 4배예요.
+
+  - id: kinetic
+    type: concept
+    tag: 새 개념 · 운동 에너지
+    prompt: 움직이는 물체에도 에너지가 있어요. 얼마나 있는지 같은 방법으로 구해 볼게요.
+    steps:
+      - 멈춰 있는 물체(질량 $m$)를 일정한 힘으로 밀어서 속력 $v$까지 빠르게 만들었다고 해요.
+      - text: 속력이 0에서 $v$까지 고르게 늘었으니 평균 속력은 그 중간, $\tfrac{v}{2}$예요.
+        bridges: [avgv]
+      - 밀어준 일을 계산하면 (과정은 힘 × 거리 그대로예요)$$W=\tfrac12 mv^2$$이만큼이 움직이는 물체의 에너지, <b>운동 에너지</b>예요.
+      - 질량이 크거나 빠를수록 운동 에너지가 커요. 특히 속력은 <b>제곱</b>이라 2배 빠르면 4배예요.
+
+  - id: energy
+    type: concept
+    tag: 새 개념 · 에너지 보존
+    prompt: 상자를 끌었다 놓고 두 막대를 보세요. 파랑은 운동 에너지, 주황은 탄성 에너지예요.
+    viz: { type: spring, height: 200, minHeight: 136, x0: 1, drag: true, energy: true, autostart: true }
+    steps:
+      - <b>양 끝</b>에서 상자는 잠깐 멈춰요. 속력이 0이니 운동 에너지 0, 전부 탄성 에너지예요.
+      - <b>가운데</b>에서는 용수철이 안 늘어나 있어요. 탄성 에너지 0, 전부 운동 에너지예요.
+      - 그래서 가운데를 지날 때 상자가 <b>가장 빨라요</b>.
+      - text: 한쪽이 줄면 다른 쪽이 늘고, <b>합은 늘 같아요</b>. 이걸 <b>에너지 보존</b>이라고 해요.
+        bridges: [econs]
+
+  - id: fastest
+    type: slots
+    tag: 감 잡기 · 가장 빠른 곳
+    prompt: 상자가 <b>가장 빠른</b> 곳은 어디일까요?
+    template: [{ text: '가장 빠른 곳은' }, slot]
+    blocks:
+      - { id: mid, text: 가운데 }
+      - id: end
+        text: 양 끝
+        mis: 가운데와 끝점 혼동
+        fb: 양 끝에서는 방향을 바꾸느라 잠깐 <b>멈춰요</b>. 운동 에너지가 0이에요.
+      - id: all
+        text: 어디나 같아요
+        mis: 에너지 나눠 갖기
+        fb: 합은 같지만 나눠 갖는 몫이 계속 변해요. 운동 에너지가 가장 큰 곳이 있어요.
+    answers: [[mid]]
+    answer: 가운데
+    hints: [탄성 에너지가 0인 곳에서는 에너지가 전부 어디로 가 있나요?]
+    explain: 가운데에선 탄성 에너지 0, 에너지가 전부 운동 에너지라 가장 빨라요.
+
+  - id: boss
+    type: order
+    boss: true
+    tag: 보스전 · 최대 속력
+    prompt: 에너지 보존으로 가장 빠른 속력 $v_{max}$를 구하는 순서대로 카드를 놓으세요. 함정 카드가 하나 있어요!
+    blocks:
+      - { id: a, label: 총에너지는 늘 같아요, tex: 'E=\tfrac12 mv^2+\tfrac12 kx^2' }
+      - { id: b, label: '양 끝: 멈춤', tex: 'E=\tfrac12 kA^2' }
+      - { id: c, label: '가운데: 가장 빠름', tex: 'E=\tfrac12 m v_{max}^2' }
+      - { id: d, label: 두 식이 같다고 놓기, tex: 'v_{max}=A\sqrt{k/m}' }
+      - id: e
+        label: '가운데: 가속도 최대'
+        tex: 'a_{max}=\omega^2A'
+        mis: 가운데와 끝점 혼동
+        fb: 가운데에서는 용수철 힘이 0이라 가속도도 0이에요.
+    answers: [[a, b, c, d], [a, c, b, d]]
+    answer: 보존 → 양 끝의 에너지 → 가운데의 에너지 → 같다고 놓기 (2·3번은 바꿔도 정답)
+    rules:
+      - has: e
+        mis: 가운데와 끝점 혼동
+        fb: 가속도 카드는 함정이에요. 가운데에서는 힘이 0이라 가속도도 0이고, 이 계산엔 필요 없어요.
+      - firstNot: a
+        mis: 계산의 출발점
+        fb: 먼저 <b>에너지의 합이 늘 같다</b>는 걸 말해야 두 곳을 비교할 수 있어요.
+    otherwise:
+      mis: 결론의 위치
+      fb: $v_{max}$는 두 곳의 에너지 식이 다 있어야 나와요. 마지막에 둬요.
+    hints:
+      - 맨 처음엔 "에너지의 합은 늘 같다"부터.
+      - 양 끝과 가운데의 에너지를 각각 쓰고, 마지막에 같다고 놓아요.
+      - 가속도 카드는 함정이에요!
+    explain: 보존 → 두 곳의 에너지 → 같다고 놓기. $\tfrac12 kA^2=\tfrac12 mv_{max}^2$이라 $v_{max}=A\sqrt{k/m}=A\omega$예요.

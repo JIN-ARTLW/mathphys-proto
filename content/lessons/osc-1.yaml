@@ -1,0 +1,129 @@
+# 단진동 1: 용수철의 힘
+# 작성법은 CONTENT_GUIDE.md를 보세요.
+id: osc-1
+title: 용수철의 힘
+minutes: 4
+cards:
+  - id: pull
+    type: concept
+    tag: 새 개념 · 되돌리는 힘
+    prompt: 상자를 잡고 옆으로 끌었다 놓아 보세요.
+    viz: { type: spring, height: 170, x0: 0.9, force: true, drag: true, autostart: true }
+    steps:
+      - 상자를 <b>오른쪽</b>으로 끌면, 용수철은 상자를 <b>왼쪽</b>으로 당겨요. 주황 화살표가 그 힘이에요.
+      - 왼쪽으로 밀면? 이번엔 <b>오른쪽</b>으로 밀어내요.
+      - 용수철은 늘 <b>원래 자리(가운데)</b>로 되돌리려고 해요.
+      - 그래서 놓으면 가운데를 지나쳤다가 돌아오고, 또 지나쳤다가 돌아와요. 이 왔다 갔다를 <b>단진동</b>이라고 불러요.
+
+  - id: dir
+    type: slots
+    tag: 감 잡기 · 힘의 방향
+    prompt: 상자를 <b>왼쪽</b>으로 밀었어요. 용수철의 힘은 어느 쪽일까요?
+    template: [{ text: '힘의 방향은' }, slot]
+    blocks:
+      - { id: right, text: 오른쪽 }
+      - id: left
+        text: 왼쪽
+        mis: 힘의 방향
+        fb: 용수철은 상자를 <b>가운데로 되돌려요</b>. 왼쪽으로 밀렸으니 오른쪽으로 밀어내요.
+      - id: none
+        text: 힘이 없어요
+        mis: 힘의 방향
+        fb: 밀린 만큼 용수철이 눌려 있어서 힘이 생겨요. 힘이 0인 곳은 딱 <b>가운데</b>뿐이에요.
+    answers: [[right]]
+    answer: 오른쪽 (가운데 쪽)
+    hints: [용수철은 늘 어디로 되돌리려고 했나요?]
+    explain: 용수철의 힘은 늘 <b>가운데 쪽</b>을 향해요. 밀린 방향의 <b>반대</b>예요.
+
+  - id: size
+    type: concept
+    tag: 새 개념 · 힘의 크기
+    prompt: 상자를 <b>조금</b> 끌었다가, <b>많이</b> 끌어 보세요. 화살표 길이를 비교해 봐요.
+    viz: { type: spring, height: 170, x0: 0.5, force: true, drag: true }
+    steps:
+      - 많이 끌수록 화살표가 <b>길어져요</b>. 더 세게 당긴다는 뜻이에요.
+      - 정확히는 <b>2배</b> 멀리 끌면 힘도 2배, <b>3배</b> 멀리 끌면 힘도 3배예요.
+      - 이렇게 한쪽이 커지는 만큼 다른 쪽도 똑같이 커지는 걸 <b>비례</b>라고 해요.
+      - 이건 계산으로 나온 게 아니라 <b>실험해서 알아낸 사실</b>이에요. 아주 많이만 안 늘리면 잘 맞아요.
+
+  - id: more
+    type: slots
+    tag: 감 잡기 · 비례
+    prompt: 상자를 <b>2배 더 멀리</b> 당기면, 용수철이 당기는 힘은 어떻게 될까요?
+    template: [{ text: '당기는 힘이' }, slot]
+    blocks:
+      - { id: x2, text: 2배로 세져요 }
+      - id: same
+        text: 그대로예요
+        mis: 힘과 늘어난 길이의 관계
+        fb: 많이 당길수록 화살표가 길어졌죠? 힘은 늘어난 길이에 따라 달라져요.
+      - id: half
+        text: 절반이 돼요
+        mis: 힘과 늘어난 길이의 관계
+        fb: 반대예요. 더 많이 늘릴수록 더 세게 당겨요.
+      - id: x4
+        text: 4배로 세져요
+        mis: 비례와 제곱 혼동
+        fb: 힘은 늘어난 길이에 그냥 <b>비례</b>해요. 2배면 딱 2배예요.
+    answers: [[x2]]
+    answer: 2배로 세져요
+    hints: [2배 멀리 끌면 힘은 몇 배라고 했나요?]
+    explain: 2배 멀리 → 힘도 2배. 이게 <b>비례</b>예요.
+
+  - id: law
+    type: concept
+    tag: 새 개념 · 훅의 법칙
+    prompt: 이제 지금까지 말로 한 걸 짧은 식으로 바꿔 볼게요.
+    viz: { type: spring, height: 140, minHeight: 96, x0: 0.9, force: true, drag: true, autostart: true }
+    steps:
+      - 늘어난 길이를 $x$, 힘을 $F$라고 부를게요. 오른쪽은 +, 왼쪽은 −예요.
+      - 힘은 $x$에 비례하니까 $F$는 (어떤 수) × $x$예요. 그 수를 $k$라고 써요.
+      - $k$는 용수철마다 정해진 수예요. <b>단단한</b> 용수철일수록 $k$가 커요.
+      - 힘은 늘 <b>반대 방향</b>이었죠. 반대는 마이너스(−)로 나타내요.$$F=-kx$$이게 <b>훅의 법칙</b>이에요.
+      - '확인해 봐요: $x$가 +(오른쪽)면 $F$는 −(왼쪽). $x$가 −(왼쪽)면 $F$는 +(오른쪽). 말로 한 것과 똑같죠?'
+
+  - id: calc
+    type: slots
+    tag: 계산 · 훅의 법칙
+    prompt: $k=2$인 용수철을 오른쪽으로 $x=3$만큼 늘렸어요. 힘 $F$는?
+    template: [{ tex: 'F=' }, slot]
+    blocks:
+      - { id: m6, tex: '-6' }
+      - id: p6
+        tex: '6'
+        mis: 힘의 부호
+        fb: 크기 $2\times3=6$은 맞아요. 그런데 힘은 <b>왼쪽</b>(반대 방향)이라 −를 붙여요.
+      - id: m5
+        tex: '-5'
+        mis: 곱하기 대신 더하기
+        fb: $k$와 $x$는 <b>곱해요</b>. $-2\times3$을 계산해 보세요.
+      - id: m15
+        tex: '-1.5'
+        mis: 곱하기 대신 나누기
+        fb: $kx$는 $k$ <b>곱하기</b> $x$예요. 나누지 않아요.
+    answers: [[m6]]
+    answer: $F=-2\times3=-6$
+    hints:
+      - $F=-kx$에 $k=2$, $x=3$을 넣어 보세요.
+      - 오른쪽으로 늘렸으니 힘은 왼쪽, 즉 −예요.
+    explain: $F=-kx=-2\times3=-6$. 크기 6, 방향은 왼쪽이에요.
+
+  - id: stiff
+    type: slots
+    tag: 감 잡기 · 단단함 k
+    prompt: 용수철 A는 $k=1$, B는 $k=4$예요. 똑같이 늘렸을 때 더 <b>세게</b> 당기는 건?
+    template: [{ text: '더 세게 당기는 건' }, slot]
+    blocks:
+      - { id: b, text: B }
+      - id: a
+        text: A
+        mis: k의 뜻
+        fb: $k$가 클수록 단단해서 같은 길이를 늘려도 힘이 커요. $k=4$인 B가 4배 세요.
+      - id: same
+        text: 똑같아요
+        mis: k의 뜻
+        fb: 늘린 길이는 같아도 $k$가 달라요. $F=-kx$에서 $k$가 크면 힘도 커요.
+    answers: [[b]]
+    answer: B (4배 세요)
+    hints: [$k$가 크다는 건 단단하다는 뜻이었어요.]
+    explain: $F=-kx$에서 $x$가 같으면 $k$가 4배인 B가 4배 세게 당겨요.

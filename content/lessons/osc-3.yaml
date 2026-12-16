@@ -1,0 +1,147 @@
+# 단진동 3: 가속도와 운동방정식
+id: osc-3
+title: 가속도와 운동방정식
+minutes: 5
+cards:
+  - id: accnum
+    type: concept
+    tag: 새 개념 · 가속도
+    prompt: 속도도 계속 변해요. 속도가 변하는 빠르기를 숫자로 나타내 볼게요.
+    steps:
+      - 자전거 속도가 <b>1초</b> 만에 초속 2m에서 초속 5m가 됐어요. 1초에 속도가 <b>3</b>만큼 늘었죠.
+      - 이렇게 "1초에 속도가 얼마나 변하나"를 <b>가속도</b>라고 해요.$$a=\dfrac{\text{속도의 변화}}{\text{걸린 시간}}=\dfrac{\Delta v}{\Delta t}$$
+      - 속도를 구할 때와 <b>똑같은 모양</b>이에요. 위치 대신 속도를 넣었을 뿐이에요.
+
+  - id: accq
+    type: slots
+    tag: 계산 · 가속도
+    prompt: 상자의 속도가 <b>2초</b> 동안 0에서 <b>8m/s</b>가 됐어요. 가속도는?
+    template: [{ tex: 'a=' }, slot, { text: 'm/s²' }]
+    blocks:
+      - { id: '4', tex: '4' }
+      - id: '16'
+        tex: '16'
+        mis: 곱하기와 나누기 혼동
+        fb: 가속도는 속도의 변화 <b>÷</b> 시간이에요. $8\div2$를 계산해 보세요.
+      - id: '8'
+        tex: '8'
+        mis: 속도와 가속도 혼동
+        fb: 8은 속도가 변한 양이에요. 가속도는 그걸 <b>시간으로 나눈</b> 값이에요.
+    answers: [['4']]
+    answer: $8\div2=4$
+    hints: [속도의 변화 ÷ 걸린 시간이에요.]
+    explain: $a=\dfrac{\Delta v}{\Delta t}=\dfrac{8}{2}=4$. 1초마다 속도가 4씩 빨라졌어요.
+
+  - id: acc
+    type: concept
+    tag: 새 개념 · 가속도 = 두 번 미분
+    prompt: 이건 같은 용수철 상자의 <b>속도</b>를 시간에 따라 그린 그래프예요.
+    viz: { type: graph, height: 180, minHeight: 110, fn: negsin, label: v, color: green, t0: 2.4, dt: 1.4 }
+    controls:
+      - { param: dt, label: 간격, tex: '\Delta t', min: 0.02, max: 2, step: 0.01, value: 1.4, aria: 시간 간격 }
+    gloss: [[x, 위치], ['\dot{x}', 속도], ['\ddot{x}', 가속도]]
+    steps:
+      - text: 위치 그래프의 기울기가 속도였죠. 똑같이, <b>속도 그래프의 기울기</b>가 가속도예요.
+        bridges: [slope]
+      - text: 순간 가속도도 같은 방법이에요. $\Delta t$를 줄이면 접선의 기울기가 돼요.
+        do: shrinkDt
+      - 속도는 위치를 <b>한 번</b> 미분한 거였어요. 가속도는 그 속도를 <b>한 번 더</b> 미분한 거예요.
+      - 그래서 점을 <b>두 개</b> 찍어 $\ddot{x}$라고 써요. 점 하나 = 속도, 점 두 개 = 가속도.
+
+  - id: dots
+    type: slots
+    tag: 감 잡기 · 기호 읽기
+    prompt: $\ddot{x}$는 무엇일까요?
+    template: [{ tex: '\ddot{x}\;\text{는}' }, slot]
+    blocks:
+      - { id: acc, text: 가속도 }
+      - id: vel
+        text: 속도
+        mis: 점 개수 혼동
+        fb: 점 <b>하나</b> $\dot{x}$가 속도예요. 점 <b>두 개</b>는 한 번 더 미분한 가속도예요.
+      - id: pos
+        text: 위치
+        mis: 점 개수 혼동
+        fb: 점이 없는 $x$가 위치예요. 점은 미분한 횟수예요.
+    answers: [[acc]]
+    answer: 가속도 (두 번 미분)
+    hints: [점 하나가 "한 번 미분"이었어요.]
+    explain: 점 두 개 = 두 번 미분 = 가속도. $x\to\dot{x}\to\ddot{x}$는 위치 → 속도 → 가속도예요.
+
+  - id: newton
+    type: concept
+    tag: 새 개념 · 뉴턴 제2법칙
+    prompt: 힘을 알면 물체가 어떻게 움직일지 알 수 있어요.
+    gloss: [[m, 질량], [a, 가속도]]
+    steps:
+      - 같은 물체를 <b>더 세게</b> 밀면 속도가 더 빨리 변해요. 가속도가 커지죠.
+      - 같은 힘으로 <b>더 무거운</b> 물체를 밀면 속도가 덜 변해요.
+      - text: 뉴턴이 이 관계를 식으로 썼어요.$$F=ma$$힘 = 질량 × 가속도. 실험으로 확인된 <b>자연의 규칙</b>이에요.
+        bridges: [unit]
+
+  - id: fma
+    type: slots
+    tag: 계산 · F = ma
+    prompt: 질량 <b>2kg</b> 상자를 힘 <b>6N</b>으로 밀었어요. 가속도는?
+    template: [{ tex: 'a=' }, slot]
+    blocks:
+      - { id: '3', tex: '3' }
+      - id: '12'
+        tex: '12'
+        mis: 곱하기와 나누기 혼동
+        fb: $F=ma$에서 $6=2\times a$예요. 2에 무엇을 곱하면 6일까요?
+      - id: inv
+        tex: \tfrac{1}{3}
+        mis: 나누는 순서 뒤집힘
+        fb: $a=F\div m=6\div2$예요. 순서를 바꾸면 안 돼요.
+      - id: '4'
+        tex: '4'
+        mis: 빼기로 계산
+        fb: 빼는 게 아니라 나눠요. $6\div2$.
+    answers: [['3']]
+    answer: $a=6\div2=3$
+    hints: [$6=2\times a$예요.]
+    explain: $F=ma$ → $6=2\times a$ → $a=3$. 1초마다 속도가 3씩 빨라져요.
+
+  - id: eomidea
+    type: concept
+    tag: 새 개념 · 운동방정식
+    prompt: 이제 용수철 상자에 뉴턴의 법칙을 써 볼게요.
+    gloss: [[m, 질량], ['\ddot{x}', 가속도], [k, 단단함]]
+    steps:
+      - 가속도 $a$는 $\ddot{x}$였죠. 그래서 $F=ma$는$$m\ddot{x}=F$$
+      - 상자에 작용하는 힘 $F$는 <b>용수철의 힘</b>이에요. 첫 레슨에서 배운 그 힘이요.
+      - $F$ 자리에 용수철의 힘을 넣으면 상자의 움직임을 정하는 식이 완성돼요. 이걸 <b>운동방정식</b>이라고 해요. 직접 넣어 봐요!
+
+  - id: eom
+    type: slots
+    tag: 빈칸 채우기 · 운동방정식
+    prompt: $F$ 자리에 용수철의 힘을 넣으세요. 확인을 누르면 <b>고른 식대로</b> 상자가 움직여요.
+    viz: { type: spring, height: 150, x0: 1, onAnswer: blockForce, okMessage: 왕복 운동! }
+    gloss: [[m, 질량], ['\ddot{x}', 가속도], [k, 단단함]]
+    template: [{ tex: 'm\ddot{x}\;=' }, slot]
+    blocks:
+      - { id: a, tex: '-kx', force: restore }
+      - id: b
+        tex: '+kx'
+        mis: 되돌리는 힘의 부호
+        fb: $+kx$는 늘어난 쪽으로 <b>더</b> 밀어내는 힘이라 상자가 튕겨 나가요. 용수철은 <b>반대</b>로 당겨야 해요.
+        force: push
+        msg: 점점 빨라지며 튕겨 나가요!
+      - id: c
+        tex: '-kx^2'
+        mis: 훅의 법칙 차수
+        fb: $-kx^2$은 늘 0 이하라서 늘 왼쪽으로만 밀어요. 용수철 힘은 $x$에 그냥 <b>비례</b>해요.
+        force: square
+        msg: 한쪽으로만 밀려 날아가요!
+      - id: d
+        tex: '-k\dot{x}'
+        mis: 위치와 속도 혼동
+        fb: $\dot{x}$는 <b>속도</b>예요. 멈춰 있으면 힘이 0이라 꼼짝도 안 해요. 용수철 힘은 <b>위치</b>에 달려 있어요.
+        force: damp
+        msg: 꼼짝도 안 해요 · 속도가 0이라 힘도 0
+    answers: [[a]]
+    answer: $m\ddot{x}=-kx$
+    hints:
+      - 용수철의 힘은 늘어난 만큼, 반대 방향으로. $F=-kx$였어요.
+    explain: $F=-kx$를 넣으면 $m\ddot{x}=-kx$. 위에서 상자가 왔다 갔다 하는 게 바로 이 식의 결과예요.

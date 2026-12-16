@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>단진동 블록 학습 프로토타입</title>
+<meta name="claude:search" content="고전역학 단진동을 배우는 게임형 학습 프로토타입. 짧은 개념 카드와 슬라이더 시뮬레이션으로 먼저 배우고, 수식 블록을 끌거나 탭해서 운동방정식과 각진동수를 조립하면 고른 식대로 용수철이 움직인다. 힌트, 정답 해설, 하트, XP, 콤보, 효과음이 있는 듀오링고 스타일 레슨이며 틀린 줄 찾기와 유도 순서 맞추기 보스전이 있다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#12152a);--ink:light-dark(#1e2235,#eef0fa);--mut:light-dark(#6b7090,#a3a8c8);--line:light-dark(#e3e6ef,#2a2f4d);--soft:light-dark(#f3f5fa,#1a1e38);--blk:light-dark(#ffffff,#1f2445);--bb:light-dark(#d5d9e6,#3a4170);--pur:#7c5cff;--purd:#4a2fc0;--pur2:light-dark(#5b3fe0,#a996ff);--ok:#1fb38a;--okd:#138a69;--bad:#f0506e;--badd:#c22f4d;--gold:#ffc83d;--org:#ff8a3d;--okbg:light-dark(#dff7ee,#0f3a2f);--badbg:light-dark(#fde6eb,#3d1622);--okink:light-dark(#0d6b50,#7fe3c2);--badink:light-dark(#b4233f,#ff9fb2);--hint:light-dark(#fff4d6,#3a3118);--hintink:light-dark(#7a5a00,#ffd98a);--brc:light-dark(#0e8496,#5fd0e0);--brcd:light-dark(#09606e,#2f9aab)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:600 16px/1.55 Nunito,"Noto Sans KR",system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit}
+#app{max-width:520px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;position:relative;overflow:hidden}
+header{display:flex;align-items:center;gap:12px;padding:12px 16px 4px;flex:none}
+header.hide{display:none}
+.x{border:0;background:none;font-size:28px;line-height:1;color:var(--mut);cursor:pointer;padding:4px;min-width:36px;min-height:36px}
+.barw{flex:1;position:relative}
+.bar{height:16px;border-radius:8px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--ok);border-radius:8px;box-shadow:inset 0 4px 0 rgba(255,255,255,.3);transition:width .6s cubic-bezier(.3,1.6,.5,1),background .3s}
+.bar.fire i{background:repeating-linear-gradient(-45deg,#ff8a3d 0 10px,#ffa760 10px 20px);background-size:28px 28px;animation:stripe .5s linear infinite}
+@keyframes stripe{to{background-position:28px 0}}
+.combo{position:absolute;left:50%;top:-15px;transform:translateX(-50%);font-weight:900;font-size:12px;color:#fff;background:var(--org);border-radius:999px;padding:1px 9px;white-space:nowrap;opacity:0;transition:opacity .2s}
+.combo.on{opacity:1}.combo.hot{background:var(--bad)}
+.hearts{color:var(--bad);font-weight:900;font-size:18px;white-space:nowrap}
+.xpc{font-weight:900;font-size:15px;color:#b07800;background:light-dark(#fff4d6,#3a3118);border-radius:999px;padding:3px 10px;white-space:nowrap}
+main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:2px 18px 10px;display:flex;flex-direction:column}
+main>*{flex:none}
+footer{flex:none;padding:10px 18px calc(12px + env(safe-area-inset-bottom));border-top:2px solid var(--line);background:var(--bg);z-index:3}
+footer.hide{visibility:hidden}
+.btn{width:100%;height:52px;border:0;border-radius:16px;font-size:17px;font-weight:900;color:#fff;background:var(--ok);box-shadow:0 6px 0 var(--okd);cursor:pointer;transition:transform .05s,box-shadow .05s}
+.btn:active{transform:translateY(6px);box-shadow:0 0 0 var(--okd)}
+.btn.bad{background:var(--bad);box-shadow:0 6px 0 var(--badd)}.btn.bad:active{box-shadow:none}
+.btn.pur{background:var(--pur);box-shadow:0 6px 0 var(--purd)}.btn.pur:active{box-shadow:none}
+.btn.ghost{background:var(--blk);color:var(--ink);border:2px solid var(--bb);box-shadow:0 6px 0 var(--bb);margin-top:12px;height:46px}
+.btn:focus-visible,.blk:focus-visible,.ln:focus-visible,.node:focus-visible,.hintb:focus-visible{outline:3px solid var(--pur);outline-offset:3px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:4px}
+.tag{font-size:13px;font-weight:900;color:var(--pur2);margin:0}
+.tag.new{color:var(--org)}
+.say{display:flex;gap:10px;align-items:center;margin:6px 0 2px}
+.face{font:800 16px/1 ui-monospace,Menlo,Consolas,monospace;color:var(--pur2);white-space:nowrap;min-width:64px;text-align:center;display:inline-block}
+.bub{position:relative;flex:1;border:2px solid var(--line);border-radius:16px;padding:8px 12px;font-size:16px;line-height:1.5;font-weight:700}
+.bub::before{content:"";position:absolute;left:-9px;top:50%;width:14px;height:14px;background:var(--bg);border-left:2px solid var(--line);border-bottom:2px solid var(--line);transform:translateY(-50%) rotate(45deg)}
+.hintb{border:2px solid #f2c14e;background:var(--hint);color:var(--hintink);border-radius:999px;padding:3px 12px;font-weight:900;font-size:13px;cursor:pointer;box-shadow:0 3px 0 #f2c14e;min-height:32px;flex:none}
+.hintb:active{transform:translateY(3px);box-shadow:none}
+.hintbox{background:var(--hint);color:var(--hintink);border-radius:14px;padding:8px 12px;margin-top:6px;font-size:14.5px;line-height:1.5;font-weight:700}
+.hintbox b{margin-right:6px}
+.gloss{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;justify-content:center}
+.gl{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--line);border-radius:999px;padding:1px 10px;font-size:15px}
+.gl small{font:700 13px "Noto Sans KR",sans-serif;color:var(--mut)}
+canvas.sim{width:100%;flex:0 1 var(--h,150px);height:auto;min-height:var(--mn,92px);border-radius:18px;background:var(--soft);display:block;margin-top:10px;touch-action:none}
+.eq,.olist,.lines{position:relative}
+.eq{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;padding:14px 12px;border-radius:18px;background:var(--soft);font-size:22px;margin-top:10px}
+.eq .katex-display{margin:0}
+.flash::after{content:"";position:absolute;inset:0;border-radius:18px;background:#fff;opacity:.8;pointer-events:none}
+.tx.h{font:800 18px "Noto Sans KR",sans-serif}
+.steps{margin-top:10px;display:grid}
+.stp{grid-area:1/1;font-size:16px;line-height:1.65;margin:0;padding:10px 14px;border-radius:14px;background:var(--soft)}
+.stp.hid{visibility:hidden}
+.dots{display:flex;justify-content:center;gap:6px;margin-top:8px}
+.dot{width:22px;height:8px;border-radius:4px;border:0;padding:0;background:var(--line);cursor:pointer}
+.dot.on{background:var(--pur)}.dot.seen{background:color-mix(in srgb,var(--pur) 40%,var(--line))}.dot:disabled{cursor:default}
+.stp .katex-display{margin:.4em 0}
+.sl{display:flex;align-items:center;gap:12px;margin-top:6px;font-weight:800;font-size:15px}
+.sl label{min-width:118px}
+.sl b{color:var(--pur2)}
+.sl input{flex:1;accent-color:var(--pur);height:28px}
+.tout{text-align:center;font-weight:900;font-size:15px;margin:4px 0 0;color:var(--pur2)}
+.pool{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:auto;padding-top:16px}
+.pool.col{display:grid;grid-template-columns:1fr 1fr;align-items:stretch;gap:8px;padding-top:10px}
+.pool.col .blk.gone{display:none}
+.blk{display:inline-flex;align-items:center;justify-content:center;min-width:64px;min-height:52px;padding:8px 16px;border-radius:14px;background:var(--blk);border:2px solid var(--bb);box-shadow:0 5px 0 var(--bb);color:var(--ink);font-size:21px;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none;transition:transform .05s,box-shadow .05s}
+.blk:active{transform:translateY(5px);box-shadow:0 0 0 var(--bb)}
+.blk.gone{visibility:hidden}
+.blk .w{font:800 16px "Noto Sans KR",sans-serif}
+.blk.card{display:flex;width:100%;flex-direction:column;align-items:flex-start;gap:0;font-size:16px;min-height:0;padding:6px 12px;text-align:left;box-shadow:0 4px 0 var(--bb)}
+.ct{font:700 13px/1.35 "Noto Sans KR",Nunito,sans-serif;color:var(--mut)}
+.fly{position:fixed;z-index:40;pointer-events:none;margin:0;box-shadow:0 12px 0 var(--bb)}
+.slot{display:inline-flex;align-items:center;justify-content:center;min-width:76px;min-height:60px;border-radius:14px;border:2.5px dashed var(--bb);background:var(--bg);vertical-align:middle;transition:border-color .12s,background .12s}
+.slot.hov{border-color:var(--pur);background:color-mix(in srgb,var(--pur) 16%,transparent);transform:scale(1.08)}
+.slot.full{border-color:transparent;background:transparent}
+.slot .blk{cursor:pointer}
+.slot.okf .blk{border-color:var(--ok);box-shadow:0 5px 0 var(--okd);background:var(--okbg);color:var(--okink)}
+.slot.badf .blk{border-color:var(--bad);box-shadow:0 5px 0 var(--badd);background:var(--badbg);color:var(--badink)}
+.slot.wide{display:flex;width:100%;min-height:42px}
+.orow:has(.slot:not(.full))~.orow:has(.slot:not(.full)){opacity:.45;margin:3px 0}.orow:has(.slot:not(.full))~.orow:has(.slot:not(.full)) .slot{min-height:20px;border-width:2px}.orow:has(.slot:not(.full))~.orow:has(.slot:not(.full)) .onum{width:20px;height:20px;font-size:11px;margin:0 4px}
+main.t2 .orow:has(.slot:not(.full))~.orow:has(.slot:not(.full)){display:none}
+.slot.wide.full{display:block}
+.sqrt{display:inline-flex;align-items:stretch}
+.sqrt>s{text-decoration:none;font:300 64px/1 "Times New Roman",serif;align-self:center;margin-right:-2px}
+.rad{border-top:3px solid var(--ink);padding:8px 6px 0;margin-top:6px}
+.frac{display:inline-flex;flex-direction:column;align-items:center;gap:6px}
+.frac b{display:block;height:3px;width:100%;background:var(--ink);border-radius:2px}
+.frac .slot{min-width:62px;min-height:54px}
+.lines{margin-top:8px}
+.ln{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:8px 14px;margin:7px 0;border-radius:14px;border:2px solid var(--line);background:var(--blk);box-shadow:0 4px 0 var(--line);font-size:18px;cursor:pointer}
+.ln:active{transform:translateY(4px);box-shadow:none}
+.ln .n{font-size:13px;font-weight:900;color:var(--mut);min-width:14px}
+.ln.sel{border-color:var(--pur);box-shadow:0 4px 0 var(--pur);background:color-mix(in srgb,var(--pur) 8%,var(--blk))}
+.ln.badl{border-color:var(--bad);box-shadow:0 4px 0 var(--bad);background:var(--badbg)}
+.ln.st{cursor:default;box-shadow:none;opacity:.8}
+.orow{display:flex;align-items:center;gap:10px;margin:6px 0}
+.onum{width:28px;height:28px;border-radius:50%;background:var(--line);display:grid;place-items:center;font-size:14px;font-weight:900;color:var(--mut);flex:none}
+.top.bossr{background:#1b1f3b;border-radius:12px;padding:5px 6px 5px 12px}.top.bossr .tag{color:#ffd84d;flex:1}
+.hp{width:84px;height:10px;border-radius:6px;background:#3a3f6b;overflow:hidden;flex:none}
+.hp i{display:block;height:100%;width:100%;background:var(--bad);transition:width .7s cubic-bezier(.5,0,.3,1)}
+.sheet{position:absolute;left:0;right:0;bottom:0;padding:18px 18px 20px;transform:translateY(110%);transition:transform .34s cubic-bezier(.2,1.35,.4,1);z-index:5;max-height:70%;overflow-y:auto}
+.sheet.on{transform:none}
+.sheet.ok{background:var(--okbg);color:var(--okink)}.sheet.bad{background:var(--badbg);color:var(--badink)}
+.sheet h3{margin:0 0 8px;font-size:22px;font-weight:900;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.sheet h3 .face{color:inherit;min-width:0;font-size:18px}
+.sheet h3 em{font-style:normal;font-size:14px;background:var(--org);color:#fff;border-radius:999px;padding:2px 10px}
+.sheet p{margin:0 0 10px;font-size:15.5px;line-height:1.6;font-weight:700}
+.sheet .lab{display:inline-block;font-size:12px;font-weight:900;border-radius:6px;padding:1px 7px;margin-right:6px;background:currentColor}
+.sheet .lab span{color:var(--bg)}
+.sheet .small{font-size:13px;opacity:.8}
+.sheet .btn{margin-top:6px}
+.toast{position:absolute;bottom:108px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:800;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:6;white-space:nowrap}
+.toast.on{opacity:1}
+.pop{animation:pop .38s cubic-bezier(.3,1.9,.5,1)}
+@keyframes pop{0%{transform:scale(.5)}100%{transform:scale(1)}}
+.bounce{animation:bnc 1s ease-in-out 2}
+@keyframes bnc{0%,100%{transform:none}30%{transform:translateY(-10px)}50%{transform:none}65%{transform:translateY(-5px)}}
+.xpf,.hf,.bossf,.stamp,.coin{position:fixed;z-index:60;font-weight:900;pointer-events:none;white-space:nowrap}
+.xpf{font-size:28px;color:var(--gold);-webkit-text-stroke:1.5px #a06d00}
+.hf{font-size:22px;color:var(--bad)}
+.bossf{font-size:44px;color:#ffd84d;-webkit-text-stroke:2px #1b1f3b}
+.stamp{font-size:48px;color:#1fb38a;-webkit-text-stroke:2.5px #fff;paint-order:stroke;text-shadow:0 5px 0 #138a69;left:0;top:0}
+.coin{font-size:22px;color:var(--gold);-webkit-text-stroke:1px #a06d00;left:0;top:0}
+.ring{position:fixed;z-index:55;border-radius:50%;border:4px solid var(--pur);pointer-events:none;left:0;top:0}
+#vig{position:fixed;inset:0;pointer-events:none;z-index:45;box-shadow:inset 0 0 90px 24px rgba(240,80,110,.6);opacity:0}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
+.home{padding:10px 6px 0;text-align:center;margin:auto 0}
+.home h1,.res h1{font-size:34px;line-height:1.1;margin:6px 0 4px;font-weight:900}
+.sub{color:var(--mut);font-size:15px;margin:0}
+.stats{display:flex;justify-content:center;gap:10px;margin:14px 0 6px;flex-wrap:wrap}
+.chip{border:2px solid var(--line);border-radius:14px;padding:8px 14px;font-weight:900;font-size:15px;background:none;cursor:default}
+.chip b{color:var(--org)}.chip i{font-style:normal;color:#c48a00}
+button.chip{cursor:pointer}
+.path{display:flex;flex-direction:column;align-items:center;gap:12px;margin:20px 0 6px}
+.nd{display:flex;flex-direction:column;align-items:center;gap:5px}
+.node{width:70px;height:64px;border-radius:50%;border:0;background:var(--pur);box-shadow:0 7px 0 var(--purd);color:#fff;font-size:26px;font-weight:900;cursor:pointer;position:relative}
+.node:active{transform:translateY(7px);box-shadow:none}
+.node.lock{background:var(--line);box-shadow:0 7px 0 var(--bb);color:var(--mut);cursor:default}
+.node.cur::after{content:"";position:absolute;inset:-9px;border-radius:50%;border:4px solid var(--pur);opacity:.35;animation:ring 1.6s ease-out infinite}
+@keyframes ring{0%{transform:scale(.9);opacity:.5}100%{transform:scale(1.25);opacity:0}}
+.nl{font-size:14px;font-weight:800;color:var(--mut)}
+.nd.on .nl{color:var(--ink)}
+.res{text-align:center;padding-top:12px;margin:auto 0}
+.res .big{font:800 26px/1 ui-monospace,Menlo,monospace;color:var(--pur2);margin:0 0 8px}
+.res h1{font-size:28px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}
+.stt{border:2px solid var(--line);border-radius:14px;padding:8px 4px}
+.stt small{display:block;font-size:11.5px;color:var(--mut);font-weight:800;white-space:nowrap}
+.stt span{font-size:21px;font-weight:900}
+.mis{text-align:left;border-radius:16px;background:var(--soft);padding:12px 14px;margin-top:4px}
+.mis h2{font-size:15px;margin:0 0 6px;font-weight:900}
+.mis li{margin:0 0 6px;font-size:13.5px;line-height:1.5}
+.mis ul{margin:0;padding-left:18px}
+.note{font-size:12px;color:var(--mut);margin:10px 0 0}
+.katex{font-size:1.04em}
+.mt{font-family:"Times New Roman","STIX Two Math","Cambria Math",serif;font-size:1.12em;white-space:nowrap;font-weight:400;line-height:1.3}
+.mtd{display:block;text-align:center;margin:.4em 0;font-size:1.25em}
+.mt i{font-style:italic}.mt .fn,.mt .rm,.mt .rm i{font-style:normal}
+.mt .mo{margin:0 .18em}.mt sup .mo,.mt sub .mo{margin:0 .05em}
+.mt sup,.mt sub{font-size:.7em;line-height:0}
+.mt .tt{font:600 .82em "Noto Sans KR",sans-serif;margin:0 .15em}
+.mf{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .1em;line-height:1.15}
+.mf>span{padding:0 .15em}.mf>span:first-child{border-bottom:.07em solid currentColor}
+.mf.sm{font-size:.8em}
+.msq{display:inline-flex;align-items:stretch;vertical-align:middle}
+.msq .rt{font-size:1.1em;line-height:1.2}
+.msq .ri{border-top:.07em solid currentColor;padding:.05em .12em 0;margin-top:.14em}
+.acc{position:relative;display:inline-block}
+.ad{position:absolute;left:58%;top:-.5em;transform:translateX(-50%);font-style:normal;line-height:1}
+.sp,.sp1,.sp2,.sp4{display:inline-block;width:.28em}.sp1{width:.17em}.sp2{width:.33em}.sp4{width:1em}
+main.t1 .say{margin:4px 0 0}main.t1 .bub{font-size:14.5px;line-height:1.4;padding:6px 10px}main.t1 .face{min-width:50px;font-size:14px}
+main.t1 .eq{padding:8px;margin-top:6px}main.t1 .pool{gap:8px;padding-top:8px}main.t1 .blk{min-height:44px}
+main.t1 .blk.card{padding:3px 10px;font-size:15px}main.t1 .ct{font-size:12px}main.t1 .orow{margin:4px 0}main.t1 .slot.wide{min-height:34px}
+main.t1 .stp{font-size:14.5px;line-height:1.5}main.t1 .hintbox{font-size:13.5px;padding:5px 10px;margin-top:4px}main.t1 .ln{padding:5px 12px;margin:4px 0}main.t1 .gloss{margin-top:4px}
+main.t1 .path{gap:8px;margin:12px 0 4px}main.t1 .node{width:60px;height:54px;font-size:22px}main.t1 .stats{margin:8px 0 4px}main.t1 .home h1{font-size:28px}
+main.t2 .stp .mtd{margin:.15em 0}main.t2 .say .face{display:none}main.t2 .bub::before{display:none}main.t2 .pool.col{gap:6px}main.t2 .blk.card{font-size:14px}main.t2 .mis li{font-size:12.5px}main.t2 .grid{margin:8px 0}
+main.t2 .mis li{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}main.t2 .hintbox{font-size:13px;line-height:1.4}main.t2 .orow{margin:3px 0}main.t2 .res .big{display:none}
+main.t2 .path .nl{font-size:12px}main.t2 .note,main.t2 .home .say,main.t2 .home .sub{display:none}
+@media (max-height:700px){
+.bub{font-size:15px;line-height:1.45;padding:7px 11px}.face{min-width:56px;font-size:15px}
+.eq{padding:10px;font-size:20px}.pool{gap:10px;padding-top:12px}.blk{min-height:48px;font-size:19px}
+.stp{font-size:15px;line-height:1.55;padding:8px 12px}.ln{padding:6px 12px;margin:5px 0;font-size:16px}
+.btn{height:48px}.mis li{font-size:13px;margin-bottom:4px}
+}
+.gaps{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;margin-top:8px}
+.stp .gaps{justify-content:flex-start;margin-top:6px}main.t1 .gc{font-size:12px;min-height:26px;padding:1px 9px}main.t1 .stp .gaps{margin-top:4px}
+.gq{font-size:12.5px;font-weight:900;color:var(--mut)}
+.gc{border:2px dashed var(--brc);background:none;color:var(--brc);border-radius:999px;padding:2px 11px;font-size:13px;font-weight:800;cursor:pointer;min-height:30px}
+.gc.seen{border-style:solid;background:color-mix(in srgb,var(--brc) 12%,transparent)}
+.gc:focus-visible,.bo:focus-visible{outline:3px solid var(--pur);outline-offset:2px}
+.sheet .gaps{justify-content:flex-start;margin:0 0 10px}.sheet .gc{color:inherit;border-color:currentColor}
+.brg{position:absolute;inset:0;z-index:7;background:var(--bg);display:flex;flex-direction:column;transform:translateX(105%);visibility:hidden;transition:transform .32s cubic-bezier(.2,1.1,.4,1),visibility 0s .32s}
+.brg.on{transform:none;visibility:visible;transition:transform .32s cubic-bezier(.2,1.1,.4,1)}
+.brh{display:flex;align-items:center;gap:6px;padding:12px 14px 2px;flex:none}
+.brh .tag{color:var(--brc)}.brh h2{margin:0;font-size:19px;font-weight:900;line-height:1.3}
+.brb{flex:1;min-height:0;overflow-y:auto;padding:4px 18px 10px;display:flex;flex-direction:column}.brb>*{flex:none}
+.brf{flex:none;padding:10px 18px calc(12px + env(safe-area-inset-bottom));border-top:2px solid var(--line)}
+.btn.teal{background:#0e8496;box-shadow:0 6px 0 #09606e}.btn.teal:active{box-shadow:none}
+.bqq{font-size:16.5px;font-weight:800;line-height:1.5;margin:10px 0 4px}
+.bo{display:block;width:100%;text-align:left;padding:11px 14px;margin:8px 0 0;border-radius:14px;border:2px solid var(--bb);background:var(--blk);box-shadow:0 4px 0 var(--bb);font-size:16px;font-weight:800;cursor:pointer;color:var(--ink)}
+.bo:active{transform:translateY(4px);box-shadow:none}
+.bo.ok{border-color:var(--ok);background:var(--okbg);color:var(--okink);box-shadow:0 4px 0 var(--okd)}
+.bo.bad{border-color:var(--bad);background:var(--badbg);color:var(--badink);box-shadow:0 4px 0 var(--badd)}
+.bqf{font-size:14.5px;line-height:1.55;font-weight:700;padding:9px 13px;border-radius:14px;margin-top:12px}.bqf.ok{background:var(--okbg);color:var(--okink)}.bqf.bad{background:var(--badbg);color:var(--badink)}
+.gapb{text-align:left;border-radius:16px;padding:10px 14px;margin-top:8px;background:color-mix(in srgb,var(--brc) 10%,transparent)}
+.gapb h2{font-size:15px;margin:0 0 4px;font-weight:900;color:var(--brc)}.gapb p{margin:0;font-size:13.5px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="hd" class="hide">
+    <button class="x" id="quit" aria-label="레슨 나가기">×</button>
+    <div class="barw"><div class="bar" id="barw"><i id="bar"></i></div><span class="combo" id="combo"></span></div>
+    <span class="hearts" id="hearts">♥ 5</span>
+    <span class="xpc" id="xpc">0 XP</span>
+  </header>
+  <main id="main"><p class="sub" style="padding-top:40px;text-align:center">불러오는 중…</p></main>
+  <footer id="ft"><button class="btn" id="chk">확인</button></footer>
+  <div class="sheet" id="sheet" role="status"></div>
+  <div class="toast" id="toast"></div>
+  <div class="brg" id="brg" role="dialog" aria-modal="true" aria-label="기초 다리"></div>
+</div>
+<div id="vig"></div>
+<canvas id="fx"></canvas>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sleep=ms=>new Promise(r=>setTimeout(r,RM?0:ms));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+/* math: KaTeX when it loads, otherwise a small built-in TeX renderer (works offline) */
+const SYM={omega:'ω',pi:'π',lambda:'λ',psi:'ψ',theta:'θ',alpha:'α',beta:'β',phi:'φ',hbar:'ħ',partial:'∂',infty:'∞',cdot:'·',times:'×',pm:'±',uparrow:'↑',downarrow:'↓',to:'→',therefore:'∴',Rightarrow:'⇒',circ:'°',approx:'≈',neq:'≠',le:'≤',ge:'≥'};
+const GR={Delta:'Δ',Omega:'Ω',Sigma:'Σ',Phi:'Φ'};
+const SP={';':'sp',',':'sp1',' ':'sp2',quad:'sp4'},FN=['cos','sin','tan','det','ln','exp','log','max','min','lim'];
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function mini(s,disp){let i=0;
+  const raw=()=>{if(s[i]!=='{')return s[i++]||'';let d=0,o='';i++;while(i<s.length){if(s[i]==='{')d++;if(s[i]==='}'){if(!d)break;d--}o+=s[i++]}i++;return o};
+  const grp=()=>{while(s[i]===' ')i++;if(s[i]==='{'){i++;const r=seq('}');i++;return r}return atom()};
+  const seq=end=>{let o='';while(i<s.length&&s[i]!==end)o+=atom();return o};
+  function atom(){const ch=s[i];
+    if(ch==='\\'){i++;let n='';if(/[a-zA-Z]/.test(s[i]||'')){while(i<s.length&&/[a-zA-Z]/.test(s[i]))n+=s[i++]}else n=s[i++]||'';
+      if(SP[n])return`<span class="${SP[n]}"></span>`;
+      if(SYM[n])return /[α-ωħ∂]/.test(SYM[n])?`<i>${SYM[n]}</i>`:`<span class="mo">${SYM[n]}</span>`;
+      if(GR[n])return`<span class="rm">${GR[n]}</span>`;
+      if(FN.includes(n))return`<span class="fn">${n}</span>`;
+      if(n==='bar'){const b=raw().trim();return`<i>${esc(b)}̄</i>`}
+      if(n==='text'||n==='textrm')return`<span class="tt">${esc(raw())}</span>`;
+      if(n==='mathrm')return`<span class="rm">${grp()}</span>`;
+      if(/^[dt]?frac$/.test(n)){const a=grp(),b=grp();return`<span class="mf${n==='tfrac'?' sm':''}"><span>${a}</span><span>${b}</span></span>`}
+      if(n==='sqrt')return`<span class="msq"><span class="rt">√</span><span class="ri">${grp()}</span></span>`;
+      if(n==='dot'||n==='ddot'){const b=raw().trim();return`<i>${esc((b+(n==='dot'?'̇':'̈')).normalize('NFC'))}</i>`}
+      if(n==='left'||n==='right')return'';
+      return esc(n)}
+    if(ch==='{'){i++;const r=seq('}');i++;return r}
+    if(ch==='^'){i++;return`<sup>${grp()}</sup>`}
+    if(ch==='_'){i++;return`<sub>${grp()}</sub>`}
+    i++;if(ch===' ')return'';
+    if(/[a-zA-Z]/.test(ch))return`<i>${ch}</i>`;
+    if(ch==='-'){let j=i-2;while(j>=0&&s[j]===' ')j--;return j<0||'=({^_,'.includes(s[j])||/\\[;, ]$/.test(s.slice(0,j+1))?'−':'<span class="mo">−</span>'}
+    if(ch==='='||ch==='+')return`<span class="mo">${ch}</span>`;
+    if(ch==="'")return'′';
+    return esc(ch)}
+  return`<span class="mt${disp?' mtd':''}">${seq()}</span>`}
+const K=(t,d)=>{try{return window.katex?katex.renderToString(t,{throwOnError:false,displayMode:!!d,strict:false}):mini(t,d)}catch(e){return mini(t,d)}};
+const rich=s=>s.replace(/\$\$([^$]+)\$\$/g,(_,t)=>K(t,1)).replace(/\$([^$]+)\$/g,(_,t)=>K(t));
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const store={get(k,d){try{const v=localStorage.getItem('mp.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('mp.'+k,JSON.stringify(v))}catch(e){}}};
+const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
+
+/* ---------- sound + haptics ---------- */
+let ac=null,muted=store.get('mute',false);
+function au(){if(muted)return null;try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){ac=null}return ac}
+function tone(f,d,type,v,t0,f2){const a=au();if(!a)return;const t=a.currentTime+(t0||0),o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v||.15,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.03)}
+function noise(d,v,t0,type,f1,f2){const a=au();if(!a)return;const n=Math.max(1,a.sampleRate*d|0),b=a.createBuffer(1,n,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*(1-i/n)**2;const s=a.createBufferSource(),g=a.createGain(),fl=a.createBiquadFilter(),t=a.currentTime+(t0||0);fl.type=type||'lowpass';fl.frequency.setValueAtTime(f1||1100,t);if(f2)fl.frequency.exponentialRampToValueAtTime(f2,t+d);s.buffer=b;g.gain.value=v||.2;s.connect(fl).connect(g).connect(a.destination);s.start(t)}
+const sfx={
+  tap(){tone(660,.04,'triangle',.1);noise(.015,.15,0,'highpass',3500)},
+  click(){tone(260,.05,'sine',.35,0,110);noise(.02,.2,0,'highpass',4000)},
+  lift(){tone(380,.08,'triangle',.1,0,720);noise(.06,.08,0,'bandpass',800,2500)},
+  snap(n){const p=2**((n||0)*3/12);tone(200*p,.1,'sine',.6,0,60);noise(.03,.32,0,'highpass',2800);tone(1320*p,.07,'triangle',.1,.012)},
+  thump(){tone(130,.22,'sine',.8,0,38);noise(.1,.45,0,'lowpass',700)},
+  ok(c){const up=2**(Math.min(c,7)/12);[659,784,988,1319].forEach((f,i)=>{tone(f*up,.13,'square',.06,.03+i*.045);tone(f*up,.18,'sine',.1,.03+i*.045)});tone(2637*up,.3,'sine',.04,.22)},
+  bad(){tone(95,.32,'sine',.7,0,55);tone(190,.16,'triangle',.14,0,110);noise(.12,.35,0,'lowpass',500)},
+  whoosh(){noise(.25,.18,0,'bandpass',400,2600)},
+  coin(i){tone(988*2**(i*2/12),.08,'square',.05);tone(1976*2**(i*2/12),.06,'sine',.05,.02)},
+  boss(){tone(70,.7,'sawtooth',.14,0,50);tone(105,.6,'square',.05,.12,80);noise(.4,.3,.05,'lowpass',400)},
+  win(){[523,659,784,1047,1319].forEach((f,i)=>{tone(f,.22,'square',.07,i*.09);tone(f/2,.22,'triangle',.09,i*.09)});tone(1568,.6,'triangle',.09,.5)},
+  tick(){tone(1000,.03,'triangle',.05)},
+  page(){tone(520,.06,'triangle',.08);tone(780,.08,'triangle',.07,.05)}
+};
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+
+/* ---------- juice ---------- */
+const fx=$('#fx'),fc=fx.getContext('2d');let parts=[],fxOn=false;
+function sizeFx(){const d=devicePixelRatio||1;fx.width=innerWidth*d;fx.height=innerHeight*d;fc.setTransform(d,0,0,d,0,0)}
+addEventListener('resize',sizeFx);sizeFx();
+function burst(x,y,n,cols,pow){if(RM)return;n=n||28;pow=pow||1;cols=cols||['#ffc83d','#1fb38a','#7c5cff','#ff8a3d','#ffffff'];for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,s=(3+Math.random()*7)*pow;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-3*pow,r:3+Math.random()*5,c:cols[i%cols.length],l:1,rot:Math.random()*6,vr:(Math.random()-.5)*.4,sh:i%3})}if(!fxOn){fxOn=true;requestAnimationFrame(fxLoop)}}
+function star(c,r){c.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,q=i%2?r*.45:r;c.lineTo(Math.cos(a)*q,Math.sin(a)*q)}c.closePath();c.fill()}
+function fxLoop(){fc.clearRect(0,0,innerWidth,innerHeight);parts=parts.filter(p=>p.l>0);for(const p of parts){p.vy+=.35;p.vx*=.98;p.x+=p.vx;p.y+=p.vy;p.l-=.02;p.rot+=p.vr;fc.save();fc.globalAlpha=Math.max(p.l,0);fc.fillStyle=p.c;fc.translate(p.x,p.y);fc.rotate(p.rot);if(p.sh===0)star(fc,p.r*1.4);else if(p.sh===1)fc.fillRect(-p.r/2,-p.r,p.r,p.r*2);else{fc.beginPath();fc.arc(0,0,p.r*.7,0,7);fc.fill()}fc.restore()}if(parts.length)requestAnimationFrame(fxLoop);else{fxOn=false;fc.clearRect(0,0,innerWidth,innerHeight)}}
+function floatTxt(t,x,y,cls,dur){const d=document.createElement('div');d.className=cls||'xpf';d.textContent=t;d.style.left=x+'px';d.style.top=y+'px';document.body.appendChild(d);const an=d.animate([{transform:'translate(-50%,-50%) scale(.4)',opacity:0},{transform:'translate(-50%,-80%) scale(1.3)',opacity:1,offset:.22},{transform:'translate(-50%,-50%) translateY(-70px) scale(1)',opacity:0}],{duration:RM?10:(dur||1000),easing:'cubic-bezier(.2,.9,.3,1)'});an.onfinish=()=>d.remove()}
+function ring(x,y,col,size){if(RM)return;const d=document.createElement('div');d.className='ring';d.style.borderColor=col||'#7c5cff';document.body.appendChild(d);const an=d.animate([{transform:`translate(${x}px,${y}px) translate(-50%,-50%)`,width:'16px',height:'16px',opacity:1},{transform:`translate(${x}px,${y}px) translate(-50%,-50%)`,width:size+'px',height:size+'px',opacity:0,borderWidth:'1px'}],{duration:420,easing:'cubic-bezier(.2,.8,.3,1)'});an.onfinish=()=>d.remove()}
+function stamp(txt,x,y){if(RM)return;const d=document.createElement('div');d.className='stamp';d.textContent=txt;document.body.appendChild(d);const T=s=>`translate(${x}px,${y}px) translate(-50%,-50%) rotate(-8deg) scale(${s})`;const an=d.animate([{transform:T(3),opacity:0},{transform:T(.88),opacity:1,offset:.28},{transform:T(1.04),opacity:1,offset:.42},{transform:T(1),opacity:1,offset:.8},{transform:T(1.1),opacity:0}],{duration:950,easing:'ease-out'});an.onfinish=()=>d.remove()}
+function shake(el,m,dur){if(RM||!el)return;m=m||8;el.animate([0,1,2,3,4,5,6].map(i=>({transform:i==6?'none':`translate(${(Math.random()-.5)*m*2*(1-i/7)}px,${(Math.random()-.5)*m*(1-i/7)}px)`})),{duration:dur||320})}
+function noShake(el){if(RM||!el)return;el.animate([{transform:'none'},{transform:'translateX(-14px)'},{transform:'translateX(12px)'},{transform:'translateX(-8px)'},{transform:'translateX(5px)'},{transform:'none'}],{duration:400})}
+function vig(){if(RM)return;$('#vig').animate([{opacity:0},{opacity:1,offset:.15},{opacity:0}],{duration:600})}
+const center=el=>{const r=el.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]};
+let tt=0;function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),1700)}
+function face(s){const f=$('#face');if(!f)return;f.textContent=s;f.classList.remove('pop');void f.offsetWidth;f.classList.add('pop')}
+setInterval(()=>{const f=$('#face');if(f&&f.textContent==='(•ᴗ•)'){f.textContent='(-ᴗ-)';setTimeout(()=>{if(f.textContent==='(-ᴗ-)')f.textContent='(•ᴗ•)'},140)}},2900);
+function popEl(el,big){if(RM||!el)return;el.animate([{transform:`scale(${big||1.5})`},{transform:'scale(1)'}],{duration:360,easing:'cubic-bezier(.3,1.8,.5,1)'})}
+function xpFly(fromEl,gain){
+  const xc=$('#xpc');const[fx0,fy0]=center(fromEl),[tx,ty]=center(xc);const n=Math.min(8,3+Math.round(gain/6));let got=0;
+  if(RM){st.xpShown+=gain;xc.textContent=st.xpShown+' XP';return}
+  for(let i=0;i<n;i++){const d=document.createElement('div');d.className='coin';d.textContent='✦';document.body.appendChild(d);
+    const ox=fx0+(Math.random()-.5)*120,oy=fy0+(Math.random()-.5)*70;
+    const an=d.animate([{transform:`translate(${fx0}px,${fy0}px) translate(-50%,-50%) scale(.3)`},{transform:`translate(${ox}px,${oy}px) translate(-50%,-50%) scale(1.3)`,offset:.35},{transform:`translate(${tx}px,${ty}px) translate(-50%,-50%) scale(.7)`}],{duration:700,delay:i*55,easing:'cubic-bezier(.5,0,.7,.4)',fill:'backwards'});
+    an.onfinish=()=>{d.remove();got++;const add=got===n?gain-Math.round(gain/n)*(n-1):Math.round(gain/n);st.xpShown+=add;xc.textContent=st.xpShown+' XP';sfx.coin(got);popEl(xc,1.35)}}
+}
+
+/* ---------- spring simulation ---------- */
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+function Sim(cv,rows,o){
+  o=o||{};const x0=o.x0==null?1:o.x0;
+  const S={rows:rows.map(r=>Object.assign({x:x0,v:0,run:false,cnt:0,pv:0},r)),k:1,force:!!o.force,msg:'',msgCol:'',on:true,drag:-1,onOut:null,E0:.5*x0*x0};
+  S.f=(x)=>-S.k*x;
+  const c=cv.getContext('2d');let W=0,H=0,last=0,raf=0;
+  const fit=()=>{const d=devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;cv.width=W*d;cv.height=H*d;c.setTransform(d,0,0,d,0,0)};
+  fit();const ro=new ResizeObserver(fit);ro.observe(cv);
+  const eqX=()=>W*.5,sc=()=>W*.27,area=()=>o.energy?H-70:H;
+  function draw(){
+    const dk=isDark(),ink=dk?'#eef0fa':'#1e2235',mut=dk?'#5d6390':'#b8bdd0';
+    c.clearRect(0,0,W,H);const n=S.rows.length,A=area(),rh=A/n;
+    c.setLineDash([4,7]);c.strokeStyle=mut;c.lineWidth=2;c.beginPath();c.moveTo(eqX(),10);c.lineTo(eqX(),A-6);c.stroke();c.setLineDash([]);
+    S.rows.forEach((r,i)=>{
+      const cy=rh*i+rh/2+(n===1?8:0),sz=clamp(28+12*Math.sqrt(r.m),36,60),mx=eqX()+r.x*sc(),left=mx-sz/2;
+      c.fillStyle=mut;c.fillRect(10,cy-sz/2-8,7,sz+16);
+      const end=Math.max(left,34),L=end-26;c.strokeStyle=ink;c.lineWidth=1.4+S.k*.7;c.lineJoin='round';c.beginPath();c.moveTo(17,cy);c.lineTo(24,cy);
+      for(let k=0;k<14;k++)c.lineTo(24+L*(k+.5)/14,cy+(k%2?-9:9));c.lineTo(end,cy);c.stroke();
+      rr(c,left,cy-sz/2+5,sz,sz,10);c.fillStyle=r.dk;c.fill();
+      rr(c,left,cy-sz/2,sz,sz,10);c.fillStyle=r.col;c.fill();
+      c.fillStyle='#1b1f3b';c.beginPath();c.arc(mx-7,cy-sz/2+14,2.8,0,7);c.arc(mx+7,cy-sz/2+14,2.8,0,7);c.fill();
+      if(r.label){c.fillStyle='#fff';c.font='900 14px Nunito,sans-serif';c.textAlign='center';c.fillText(r.label,mx,cy+sz/2-9);c.textAlign='left'}
+      if(S.force){const F=S.f(r.x,r.v),len=clamp(F*sc()*.55,-W*.3,W*.3),y=cy-sz/2-14;if(Math.abs(len)>3){c.strokeStyle=c.fillStyle='#ff8a3d';c.lineWidth=4;c.beginPath();c.moveTo(mx,y);c.lineTo(mx+len,y);c.stroke();const s=Math.sign(len);c.beginPath();c.moveTo(mx+len+s*8,y);c.lineTo(mx+len-s*4,y-7);c.lineTo(mx+len-s*4,y+7);c.fill();c.font='900 13px Nunito,sans-serif';c.fillText('F',mx+len/2-4,y-8)}}
+      if(r.cntOn){c.fillStyle=ink;c.font='900 14px "Noto Sans KR",Nunito,sans-serif';c.textAlign='right';c.fillText('왕복 '+r.cnt,W-12,cy+5);c.textAlign='left'}
+    });
+    if(o.energy){const r=S.rows[0],KE=.5*r.m*r.v*r.v,PE=.5*S.k*r.x*r.x,E=Math.max(S.E0,1e-6),bw=W-96;
+      [['운동 E','#3e8ede',KE],['탄성 E','#ff8a3d',PE]].forEach((b,j)=>{const y=A+12+j*26;c.fillStyle=ink;c.font='800 13px "Noto Sans KR",sans-serif';c.fillText(b[0],12,y+12);c.fillStyle=mut;rr(c,74,y,bw,16,8);c.fill();const w=clamp(b[2]/E,0,1)*bw;if(w>2){c.fillStyle=b[1];rr(c,74,y,w,16,8);c.fill()}})}
+    if(S.msg){c.font='900 15px "Noto Sans KR",Nunito,sans-serif';c.fillStyle=S.msgCol||ink;c.textAlign='center';c.fillText(S.msg,W/2,22);c.textAlign='left'}
+  }
+  function step(dt){S.rows.forEach((r,i)=>{if(!r.run||S.drag===i)return;const sub=8,h=dt/sub;for(let k=0;k<sub;k++){const a=S.f(r.x,r.v)/r.m;r.v+=a*h;r.x+=r.v*h}
+    if(r.pv>0&&r.v<=0&&r.x>0)r.cnt++;r.pv=r.v;
+    if(Math.abs(r.x)>2.1){r.run=false;r.x=Math.sign(r.x)*2.1;S.onOut&&S.onOut(r)}})}
+  function loop(t){if(!S.on)return;const dt=last?Math.min((t-last)/1000,.05):0;last=t;step(dt*2.2);draw();raf=requestAnimationFrame(loop)}
+  raf=requestAnimationFrame(loop);
+  S.go=()=>{S.rows.forEach(r=>{r.run=true;r.x=x0;r.v=0;r.pv=0;r.cnt=0});S.E0=.5*S.k*x0*x0};
+  S.stop=()=>{S.on=false;cancelAnimationFrame(raf);ro.disconnect()};
+  if(o.drag){
+    cv.addEventListener('pointerdown',e=>{const r=S.rows[0];if(Math.abs(e.offsetX-(eqX()+r.x*sc()))<46){S.drag=0;try{cv.setPointerCapture(e.pointerId)}catch(_){}au();sfx.lift();buzz(6)}});
+    cv.addEventListener('pointermove',e=>{if(S.drag===0){const r=S.rows[0];r.x=clamp((e.offsetX-eqX())/sc(),-1.5,1.5);r.v=0;S.E0=.5*S.k*r.x*r.x}});
+    const rel=()=>{if(S.drag===0){S.drag=-1;const r=S.rows[0];r.run=true;r.pv=0;sfx.tap()}};
+    cv.addEventListener('pointerup',rel);cv.addEventListener('pointercancel',rel);
+  }
+  return S;
+}
+/* ---------- graph: secant -> tangent (what a derivative is) ---------- */
+function Graph(cv,o){
+  const TM=2*Math.PI,S={t0:o.t0==null?1:o.t0,dt:o.dt==null?1.5:o.dt,on:true,dirty:true,onDrag:null,reveal:!o.hide};
+  const c=cv.getContext('2d');let W=0,H=0,raf=0,drag=false;
+  const fit=()=>{const d=devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;cv.width=W*d;cv.height=H*d;c.setTransform(d,0,0,d,0,0);S.dirty=true};
+  fit();const ro=new ResizeObserver(fit);ro.observe(cv);
+  const L=o.rail?44:30,R=12,T=34,B=18;
+  const X=t=>L+t/TM*(W-L-R),Y=y=>T+(1-(y+1.2)/2.4)*(H-T-B),tOf=px=>(px-L)/(W-L-R)*TM;
+  const f=o.f,df=o.df,n2=v=>(Math.abs(v)<.005?0:v).toFixed(2);
+  function draw(){
+    const dk=isDark(),ink=dk?'#eef0fa':'#1e2235',mut=dk?'#5d6390':'#b8bdd0',sub=dk?'#a3a8c8':'#6b7090';
+    c.clearRect(0,0,W,H);c.lineCap='round';
+    c.strokeStyle=mut;c.lineWidth=1.5;c.beginPath();c.moveTo(L,T-6);c.lineTo(L,H-B+4);c.moveTo(L,Y(0));c.lineTo(W-R,Y(0));c.stroke();
+    c.fillStyle=sub;c.font='italic 700 13px "Times New Roman",serif';c.fillText(o.lab,L-12,T+4);c.fillText('t',W-R-8,Y(0)-6);
+    c.strokeStyle=o.col;c.lineWidth=3;c.beginPath();for(let k=0;k<=120;k++){const t=k/120*TM;k?c.lineTo(X(t),Y(f(t))):c.moveTo(X(t),Y(f(t)))}c.stroke();
+    const t0=S.t0,t1=Math.min(t0+S.dt,TM),x0=f(t0),x1=f(t1),sl=(x1-x0)/(t1-t0),tg=df(t0);
+    if(!S.reveal){c.fillStyle='#7c5cff';c.beginPath();c.arc(X(t0),Y(x0),7,0,7);c.fill();if(o.rail){c.fillStyle=mut;c.fillRect(12,T-4,4,H-T-B+8);c.fillStyle='#7c5cff';rr(c,6,Y(x0)-8,16,16,4);c.fill()}return}
+    const line=(m,col,dash,w)=>{c.save();c.beginPath();c.rect(L,T-8,W-L-R,H-T-B+12);c.clip();c.setLineDash(dash);c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(X(0),Y(x0-m*t0));c.lineTo(X(TM),Y(x0+m*(TM-t0)));c.stroke();c.restore()};
+    line(tg,'#ff8a3d',[6,6],2);line(sl,'#7c5cff',[],2.5);
+    if(S.dt>.12){c.strokeStyle=sub;c.lineWidth=1.5;c.setLineDash([3,4]);c.beginPath();c.moveTo(X(t0),Y(x0));c.lineTo(X(t1),Y(x0));c.lineTo(X(t1),Y(x1));c.stroke();c.setLineDash([]);
+      c.fillStyle=sub;c.font='800 12px Nunito,sans-serif';c.textAlign='center';c.fillText('Δt',(X(t0)+X(t1))/2,Y(x0)+(x1>x0?15:-6));c.textAlign='left';c.fillText('Δ'+o.lab,X(t1)+5,(Y(x0)+Y(x1))/2+4)}
+    [[t0,x0,'#7c5cff',7],[t1,x1,'#7c5cff',5]].forEach(p=>{c.fillStyle=p[2];c.beginPath();c.arc(X(p[0]),Y(p[1]),p[3],0,7);c.fill()});
+    c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.arc(X(t0),Y(x0),7,0,7);c.stroke();
+    if(o.rail){c.fillStyle=mut;c.fillRect(12,T-4,4,H-T-B+8);c.fillStyle='#7c5cff';rr(c,6,Y(x0)-8,16,16,4);c.fill();c.fillStyle='#1b1f3b';c.fillRect(10,Y(x0)-4,2,2);c.fillRect(16,Y(x0)-4,2,2)}
+    c.font='900 13px "Noto Sans KR",Nunito,sans-serif';c.fillStyle='#7c5cff';c.fillText(`할선 기울기 ${n2(sl)}`,L+4,16);
+    c.fillStyle='#ff8a3d';c.textAlign='right';c.fillText(`접선 기울기 ${n2(tg)}`,W-R,16);c.textAlign='left';
+    if(Math.abs(sl-tg)<.03){c.fillStyle='#1fb38a';c.textAlign='center';c.fillText('거의 같아요!',(L+W-R)/2,30);c.textAlign='left'}
+  }
+  function loop(){if(!S.on)return;if(S.dirty){S.dirty=false;draw()}raf=requestAnimationFrame(loop)}
+  raf=requestAnimationFrame(loop);
+  S.set=(k,v)=>{S[k]=v;S.t0=clamp(S.t0,.05,TM-.05);S.dirty=true};
+  cv.addEventListener('pointerdown',e=>{if(Math.abs(e.offsetX-X(S.t0))<40){drag=true;try{cv.setPointerCapture(e.pointerId)}catch(_){}au();sfx.lift();buzz(6)}});
+  cv.addEventListener('pointermove',e=>{if(drag){S.set('t0',tOf(e.offsetX));S.onDrag&&S.onDrag()}});
+  const rel=()=>{if(drag){drag=false;sfx.tap()}};cv.addEventListener('pointerup',rel);cv.addEventListener('pointercancel',rel);
+  S.go=()=>{};S.stop=()=>{S.on=false;cancelAnimationFrame(raf);ro.disconnect()};
+  return S;
+}
+/* ---------- small plots driven by a slider ---------- */
+function Plot(cv,draw,init){
+  const S=Object.assign({on:true,dirty:true},init);const c=cv.getContext('2d');let W=0,H=0,raf=0;
+  const fit=()=>{const d=devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;cv.width=W*d;cv.height=H*d;c.setTransform(d,0,0,d,0,0);S.dirty=true};
+  fit();const ro=new ResizeObserver(fit);ro.observe(cv);
+  (function loop(){if(!S.on)return;if(S.dirty){S.dirty=false;const dk=isDark();c.clearRect(0,0,W,H);draw(c,W,H,S,{ink:dk?'#eef0fa':'#1e2235',mut:dk?'#5d6390':'#b8bdd0',sub:dk?'#a3a8c8':'#6b7090',dk})}raf=requestAnimationFrame(loop)})();
+  S.set=(k,v)=>{S[k]=v;S.dirty=true};S.go=()=>{};S.stop=()=>{S.on=false;cancelAnimationFrame(raf);ro.disconnect()};
+  return S;
+}
+/* cos(ωt): slope mode shows the steepest tangent (= ω), period mode shades one period T = 2π/ω */
+function wave(c,W,H,S,P){
+  const TM=4*Math.PI,L=24,R=10,T=30,B=18,w=S.w,X=t=>L+t/TM*(W-L-R),Y=y=>T+(1-(y+1.2)/2.4)*(H-T-B);
+  if(S.mode==='period'){const Tp=2*Math.PI/w;c.fillStyle=P.dk?'rgba(124,92,255,.22)':'rgba(124,92,255,.12)';c.fillRect(X(0),T-4,X(Math.min(Tp,TM))-X(0),H-T-B+8);
+    c.strokeStyle='#7c5cff';c.lineWidth=2;const by=H-8;c.beginPath();c.moveTo(X(0),by-5);c.lineTo(X(0),by);c.lineTo(X(Math.min(Tp,TM)),by);c.lineTo(X(Math.min(Tp,TM)),by-5);c.stroke();
+    c.fillStyle='#7c5cff';c.font='900 13px "Noto Sans KR",Nunito,sans-serif';c.fillText(`한 번 왕복 T = 2π/ω = ${Tp.toFixed(2)}`,L+4,18)}
+  c.strokeStyle=P.mut;c.lineWidth=1.5;c.beginPath();c.moveTo(L,T-6);c.lineTo(L,H-B+4);c.moveTo(L,Y(0));c.lineTo(W-R,Y(0));c.stroke();
+  c.fillStyle=P.sub;c.font='italic 700 13px "Times New Roman",serif';c.fillText('x',L-14,T+4);c.fillText('t',W-R-8,Y(0)-6);
+  c.strokeStyle='#3e8ede';c.lineWidth=3;c.beginPath();for(let k=0;k<=300;k++){const t=k/300*TM;k?c.lineTo(X(t),Y(Math.cos(w*t))):c.moveTo(X(t),Y(Math.cos(w*t)))}c.stroke();
+  if(S.mode==='slope'){const t0=Math.PI/(2*w),m=-w,sx=(W-L-R)/TM,sy=(H-T-B)/2.4,dx=40/Math.hypot(1,m*sy/sx);
+    c.strokeStyle='#ff8a3d';c.lineWidth=2.5;c.beginPath();c.moveTo(X(t0)-dx,Y(0)-m*sy/sx*-dx);c.lineTo(X(t0)+dx,Y(0)-m*sy/sx*dx);c.stroke();
+    c.fillStyle='#ff8a3d';c.beginPath();c.arc(X(t0),Y(0),6,0,7);c.fill();
+    c.font='900 13px "Noto Sans KR",Nunito,sans-serif';c.fillText(`가장 가파른 기울기 = −ω = −${w.toFixed(2)}`,L+4,18)}
+}
+/* F–x graph: work = area under the line, built from thin bars */
+function fxArea(c,W,H,S,P){
+  const L=30,R=14,T=30,B=22,M=1.6,X=x=>L+x/M*(W-L-R),Y=f=>H-B-f/M*(H-T-B),x=S.x,n=8,bw=x/n;
+  for(let i=0;i<n;i++){const f=(i+.5)*bw;c.fillStyle=i%2?'rgba(255,138,61,.35)':'rgba(255,138,61,.5)';c.fillRect(X(i*bw),Y(f),X(bw)-X(0),Y(0)-Y(f))}
+  c.strokeStyle='#ff8a3d';c.lineWidth=2;c.beginPath();c.moveTo(X(0),Y(0));c.lineTo(X(x),Y(x));c.lineTo(X(x),Y(0));c.closePath();c.stroke();
+  c.strokeStyle=P.mut;c.lineWidth=1.5;c.beginPath();c.moveTo(L,T-8);c.lineTo(L,H-B);c.lineTo(W-R,H-B);c.stroke();
+  c.strokeStyle=P.ink;c.lineWidth=2.5;c.beginPath();c.moveTo(X(0),Y(0));c.lineTo(X(M),Y(M));c.stroke();
+  c.fillStyle=P.sub;c.font='italic 700 13px "Times New Roman",serif';c.fillText('kx',X(M)-30,Y(M)+4);c.fillText('x',W-R-6,H-B+15);c.fillText('F',L-16,T);
+  c.font='800 12px Nunito,sans-serif';c.textAlign='center';c.fillText('x',X(x),H-B+15);c.textAlign='left';
+  c.fillStyle='#e0661b';c.font='900 13px "Noto Sans KR",Nunito,sans-serif';c.fillText(`넓이 = ½·x·kx = ${(x*x/2).toFixed(2)}`,L+4,18);
+}
+const PUR={col:'#7c5cff',dk:'#4a2fc0'},ORG={col:'#ff8a3d',dk:'#c25a17'};
+
+/* ---------- lesson content ---------- */
+function dj(q){return sel=>{if(q.ans.some(a=>a.every((x,i)=>x===sel[i])))return{ok:true};const w=sel.map(id=>q.blocks.find(b=>b.id===id)).find(b=>b&&b.mis);return{ok:false,mis:w&&w.mis,fb:(w&&w.fb)||q.fb}}}
+const FORCE={a:x=>-x,b:x=>x,c:x=>-x*x,d:(x,v)=>-v};
+const OUTMSG={b:'점점 빨라지며 튕겨 나가요!',c:'한쪽으로만 밀려 날아가요!'};
+const QS=[
+ {id:'hooke',type:'concept',tag:'새 개념 · 훅의 법칙',
+  prompt:'상자를 잡고 옆으로 끌었다 놓아보세요. 주황 화살표는 용수철이 상자를 당기는 힘이에요.',
+  steps:['용수철을 <b>오른쪽</b>으로 늘리면, 용수철은 상자를 <b>왼쪽</b>으로 당겨요. 왼쪽으로 밀면 반대로 오른쪽으로 밀어내고요.',
+   '많이 늘릴수록 더 <b>세게</b> 당겨요. 화살표 길이가 늘어난 길이 $x$에 비례하죠. 이건 증명하는 게 아니라 <b>실험으로 찾은 법칙</b>이에요. 너무 많이 늘리면 안 맞지만, 조금 늘릴 땐 아주 정확해요.',
+   '이걸 식으로 쓰면 이렇게 돼요.$$F=-kx$$$k$는 용수철이 얼마나 단단한지 나타내는 수(용수철 상수)예요.',
+   '마이너스(−)는 <b>"늘어난 방향의 반대"</b>라는 뜻이에요. 이 힘이 계속 가운데로 되돌리니까 상자가 왔다 갔다 해요. 이걸 <b>단진동</b>이라고 불러요.'],
+  mk:cv=>{const S=Sim(cv,[Object.assign({m:1},PUR)],{x0:.9,force:true,drag:true});S.go();return S},simH:170},
+ {id:'more',type:'slots',tag:'워밍업 · 감 잡기',
+  prompt:'상자를 <b>2배 더 멀리</b> 당기면, 용수철이 당기는 힘은 어떻게 될까요?',
+  tpl:[{h:'당기는 힘이'},0],ans:[['x2']],answer:'2배로 세져요',
+  blocks:[{id:'x2',w:'2배로 세져요'},
+   {id:'same',w:'그대로예요',mis:'힘과 변위의 관계',fb:'훅의 법칙에서 힘은 늘어난 길이 $x$에 따라 달라져요. 많이 당길수록 화살표가 길어졌죠?'},
+   {id:'half',w:'절반이 돼요',mis:'힘과 변위의 관계',fb:'반대예요. 더 많이 늘릴수록 더 세게 당겨요.'},
+   {id:'x4',w:'4배로 세져요',mis:'비례와 제곱 혼동',fb:'$F=-kx$는 $x$에 그냥 비례해요. 제곱($x^2$)이 아니라서 2배면 2배예요.'}],
+  hints:['앞에서 상자를 멀리 당길수록 주황 화살표가 어떻게 됐는지 떠올려 보세요.','$F=-kx$에서 $x$가 2배가 되면 $F$는?'],
+  explain:'$F=-kx$라서 $x$가 2배면 힘도 2배예요. 이런 관계를 <b>비례</b>라고 해요.'},
+
+ {id:'vel',brs:{0:['slope'],3:['limit']},type:'concept',tag:'새 개념 · 속도 = 기울기',simH:200,simMin:96,dtSlider:true,
+  prompt:'용수철 상자의 위치 $x$를 시간 $t$에 따라 그린 그래프예요. 왼쪽 막대의 상자가 실제 위치예요. 보라 점을 끌어보세요.',
+  steps:['<b>평균 속도</b>는 움직인 거리 ÷ 걸린 시간이에요.$$\\bar{v}=\\dfrac{\\Delta x}{\\Delta t}$$그래프에선 두 점을 잇는 보라 직선(<b>할선</b>)의 기울기예요. 기울기도 "세로 변화 ÷ 가로 변화"니까요.',
+   '그런데 평균 속도는 그 구간 <b>전체</b>의 빠르기예요. 우리가 알고 싶은 건 <b>바로 그 순간</b>의 빠르기죠. 그래서 $\\Delta t$를 줄여 볼게요.',
+   '$\\Delta t$가 0에 가까워지자 보라 할선이 주황 점선과 겹쳤어요. 주황 점선은 그 점에서 곡선을 살짝 스치는 <b>접선</b>이에요. 접선의 기울기가 <b>순간 속도</b>예요.',
+   '"$\\Delta t$를 0에 한없이 가깝게 보낸 기울기"를 <b>미분</b>이라고 불러요.$$v=\\lim_{\\Delta t\\to 0}\\dfrac{\\Delta x}{\\Delta t}=\\dfrac{dx}{dt}$$',
+   '그래서 "위치를 미분하면 속도"는 외울 공식이 아니에요. 순간 속도를 <b>정의하는 방법</b>이 미분이에요. 뉴턴은 $\\dfrac{dx}{dt}$를 점 하나 찍어 $\\dot{x}$라고 썼어요.'],
+  mk:cv=>Graph(cv,{f:Math.cos,df:t=>-Math.sin(t),lab:'x',col:'#3e8ede',rail:true,t0:1,dt:1.5}),
+  onStep:(i,S)=>{if(i===1)shrinkDt(S)}},
+ {id:'vdef',br:['slope','limit'],type:'slots',tag:'빈칸 채우기 · 순간 속도',
+  prompt:'방금 본 순간 속도의 정의를 완성하세요.',
+  tpl:['v\\;=\\;\\lim_{\\Delta t\\to 0}',{fr:[0,1]}],ans:[['dx','dt']],answer:'$v=\\lim_{\\Delta t\\to 0}\\dfrac{\\Delta x}{\\Delta t}$',
+  blocks:[{id:'dx',tex:'\\Delta x'},{id:'dt',tex:'\\Delta t'},{id:'x',tex:'x'},{id:'t',tex:'t'}],
+  hints:['속도는 "1초에 몇 m"예요. 시간은 위와 아래 중 어디?','"얼마나 움직였나"는 위치 $x$ 자체가 아니라 위치의 <b>변화량</b>이에요.'],
+  judge:sel=>{if(sel[0]==='dx'&&sel[1]==='dt')return{ok:true};
+   if(sel[0]==='dt'&&sel[1]==='dx')return{ok:false,mis:'기울기 뒤집힘',fb:'$\\Delta t/\\Delta x$는 "1 m 가는 데 몇 초"예요. 속도는 "1초에 몇 m", 즉 거리 ÷ 시간이라 $\\Delta x$가 위로 가요.'};
+   return{ok:false,mis:'위치와 변화량 혼동',fb:'$x$나 $t$ 그 자체는 "지금 어디/몇 시"일 뿐이에요. 그래프의 기울기는 두 점 사이의 <b>변화량</b>($\\Delta$)끼리 나눠야 나와요.'}},
+  explain:'위치 변화 ÷ 시간 변화 = 할선의 기울기. $\\Delta t\\to0$이면 접선의 기울기, 즉 순간 속도 $v=\\dfrac{dx}{dt}=\\dot{x}$예요.'},
+ {id:'flat',br:['slope'],type:'slots',tag:'그래프 읽기 · 기울기',simH:170,simMin:120,
+  prompt:'보라 점이 곡선의 <b>꼭대기</b>에 있어요. 상자가 가장 멀리 늘어난 순간이에요. 이때 상자의 속도는?',
+  tpl:[{h:'이 순간 속도는'},0],ans:[['zero']],answer:'0이에요 (접선이 수평)',
+  blocks:[{id:'zero',w:'0이에요'},
+   {id:'max',w:'가장 빨라요',mis:'위치 크기와 속도 혼동',fb:'$x$가 크다고 빠른 게 아니에요. 속도는 그래프의 <b>높이</b>가 아니라 <b>기울기</b>예요. 꼭대기의 접선은 수평이라 기울기가 0이에요.'},
+   {id:'neg',w:'음수예요',mis:'순간과 구간 혼동',fb:'꼭대기를 <b>지나고 나면</b> 내려가니까 음수가 돼요. 하지만 꼭대기 그 순간엔 올라가지도 내려가지도 않아요. 기울기 0이에요.'}],
+  hints:['그래프에서 속도는 높이였나요, 기울기였나요?','꼭대기에서 곡선을 스치는 접선을 머릿속으로 그어 보세요.'],
+  explain:'꼭대기에선 접선이 수평 → 기울기 0 → 속도 0. 상자가 끝에서 잠깐 멈췄다 돌아오는 순간이에요. 보스전에서 이 사실을 써요!',
+  mk:cv=>Graph(cv,{f:Math.sin,df:Math.cos,lab:'x',col:'#3e8ede',rail:true,t0:Math.PI/2,dt:.02,hide:true}),
+  run:()=>{const S=st.sim;if(S){S.reveal=true;S.dirty=true}}},
+ {id:'acc',brs:{0:['slope']},type:'concept',tag:'새 개념 · 가속도 = 두 번 미분',simH:180,simMin:110,dtSlider:true,
+  prompt:'이번엔 같은 상자의 <b>속도</b> $v$를 그렸어요. 속도도 시간에 따라 계속 변해요.',
+  steps:['속도가 <b>얼마나 빨리 변하는지</b>가 가속도예요. 방법은 앞과 똑같아요. 변화량 ÷ 시간, 그리고 $\\Delta t\\to0$.$$a=\\lim_{\\Delta t\\to 0}\\dfrac{\\Delta v}{\\Delta t}=\\dfrac{dv}{dt}$$',
+   '그래서 가속도는 <b>속도 그래프의 기울기</b>예요. 위치 그래프의 기울기가 속도였던 것과 똑같은 구조예요.',
+   '그런데 $v$는 이미 $x$를 한 번 미분한 거였죠. 그러니 가속도는 $x$를 미분하고 <b>한 번 더</b> 미분한 거예요.$$a=\\dfrac{d}{dt}\\left(\\dfrac{dx}{dt}\\right)=\\dfrac{d^2x}{dt^2}=\\ddot{x}$$',
+   '정리하면 점 하나 $\\dot{x}$는 한 번 미분 = 속도, 점 두 개 $\\ddot{x}$는 두 번 미분 = 가속도예요.'],
+  gloss:[['x','위치'],['\\dot{x}','속도'],['\\ddot{x}','가속도']],
+  mk:cv=>Graph(cv,{f:t=>-Math.sin(t),df:t=>-Math.cos(t),lab:'v',col:'#1fb38a',t0:2.4,dt:1.4}),
+  onStep:(i,S)=>{if(i===0)shrinkDt(S)}},
+ {id:'newton',brs:{0:['unit']},type:'concept',tag:'새 개념 · 운동방정식',
+  prompt:'힘을 알면 상자가 어떻게 움직일지 알 수 있어요. 뉴턴 제2법칙과 연결해 봐요.',
+  steps:['뉴턴 제2법칙: 힘 = 질량 × 가속도 $$F=ma$$이건 수학으로 유도하는 식이 아니라 실험으로 확인된 <b>자연법칙</b>이에요. 같은 힘이면 무거울수록 덜 가속돼요.',
+   '방금 배운 대로 가속도 $a$는 위치를 두 번 미분한 $\\ddot{x}$예요.',
+   '그래서 $F=ma$는 이렇게 다시 쓸 수 있어요.$$m\\ddot{x}=F$$',
+   '이제 $F$ 자리에 <b>용수철의 힘</b>을 넣기만 하면 상자의 운동방정식이 완성돼요. 다음 문제에서 직접 해봐요!'],
+  gloss:[['x','위치'],['\\dot{x}','속도'],['\\ddot{x}','가속도']]},
+ {id:'eom',type:'slots',tag:'빈칸 채우기 · 운동방정식',simH:150,
+  prompt:'$F$ 자리에 용수철의 힘을 넣어 운동방정식을 완성하세요. 확인을 누르면 <b>고른 식대로</b> 상자가 움직여요.',
+  tpl:['m\\ddot{x}\\;=',0],ans:[['a']],answer:'$m\\ddot{x}=-kx$',
+  gloss:[['m','질량'],['\\ddot{x}','가속도'],['k','용수철 상수']],
+  blocks:[{id:'a',tex:'-kx'},
+   {id:'b',tex:'+kx',mis:'복원력 부호',fb:'$+kx$는 늘어난 쪽으로 더 밀어내는 힘이라 상자가 튕겨 나가요. 용수철은 <b>반대</b>로 당겨야 해요.'},
+   {id:'c',tex:'-kx^2',mis:'훅의 법칙 차수',fb:'$-kx^2$은 항상 0 이하라서 늘 왼쪽으로만 밀어요. 힘은 $x$에 <b>비례</b>해야 양쪽에서 되돌려요.'},
+   {id:'d',tex:'-k\\dot{x}',mis:'위치와 속도 혼동',fb:'$\\dot{x}$는 <b>속도</b>예요. 멈춰 있으면 힘이 0이라 상자가 꼼짝도 안 해요. 용수철 힘은 <b>위치</b>에 달려 있어요.'}],
+  hints:['훅의 법칙을 떠올려 보세요: 늘어난 만큼, 반대 방향으로.','용수철 힘은 $F=-kx$였어요.'],
+  explain:'용수철 힘 $F=-kx$를 넣으면 $m\\ddot{x}=-kx$. 위에서 상자가 가운데를 지나쳤다 돌아오는 게 이 식의 결과예요.',
+  mk:cv=>Sim(cv,[Object.assign({m:1},PUR)],{x0:1}),
+  run:(res,sel)=>{const S=st.sim;if(!S)return;const id=sel[0];S.f=FORCE[id];S.force=true;S.msg='';S.onOut=()=>{S.msg=OUTMSG[id]||'';S.msgCol='#f0506e'};S.go();
+   if(id==='d')setTimeout(()=>{if(S.on){S.msg='꼼짝도 안 해요 · 속도가 0이라 힘도 0';S.msgCol='#f0506e'}},700);
+   if(res.ok)setTimeout(()=>{if(S.on){S.msg='왕복 운동!';S.msgCol='#1fb38a'}},500)}},
+ {id:'tune',type:'concept',tag:'새 개념 · 빠르기 조절',simH:150,
+  prompt:'슬라이더로 용수철의 단단함 $k$와 상자의 질량 $m$을 바꿔보세요. 떨리는 빠르기가 어떻게 변하나요?',
+  sliders:true,
+  steps:['$k$를 키우면(단단한 용수철) 더 <b>빨리</b> 떨려요. 세게 당기니까요.',
+   '$m$을 키우면(무거운 상자) 더 <b>느리게</b> 떨려요. 무거우면 잘 안 움직이니까요.',
+   '감은 잡혔어요. 그런데 "얼마나" 빨라지는지는 감으로 알 수 없어요. 다음 카드에서 운동방정식을 <b>직접 풀어서</b> 정확한 식을 구해 볼게요.'],
+  mk:cv=>{const S=Sim(cv,[Object.assign({m:1},PUR)],{x0:1,drag:true});S.go();return S}},
+ {id:'solve',brs:{1:['cossin'],2:['chain']},type:'concept',tag:'새 개념 · 운동방정식 풀기',simH:150,simMin:96,
+  prompt:'이제 $m\\ddot{x}=-kx$를 직접 풀어요. 슬라이더로 $\\omega$를 바꾸며 그래프의 기울기를 보세요.',
+  knob:{key:'w',tex:'\\omega',lab:'빠르기',min:.5,max:2.5,step:.05,val:1,aria:'각진동수 오메가'},
+  steps:['양변을 $m$으로 나누면$$\\ddot{x}=-\\dfrac{k}{m}\\,x$$즉 "<b>두 번 미분하면 자기 자신의 (−숫자)배</b>가 되는 함수"를 찾으라는 뜻이에요.',
+   '후보가 있어요. 앞에서 $x=\\cos t$의 기울기는 $-\\sin t$였고, $-\\sin t$의 기울기는 $-\\cos t$였죠.$$\\cos t\\;\\to\\;-\\sin t\\;\\to\\;-\\cos t$$두 번 미분하니 자기 자신의 −1배예요!',
+   '−1배 말고 다른 숫자가 필요하니 $\\cos\\omega t$로 바꿔 봐요. $\\omega$를 키우면 그래프가 가로로 $\\omega$배 촘촘해지고, 기울기도 $\\omega$배 가팔라져요(주황 선). 그래서 미분할 때마다 $\\omega$가 하나씩 곱해져요.$$\\dfrac{d^2}{dt^2}\\cos\\omega t=-\\omega^2\\cos\\omega t$$',
+   '진폭 $A$를 곱해도 똑같으니, $x=A\\cos\\omega t$는$$\\ddot{x}=-\\omega^2x$$를 만족해요. $A$는 아무 값이어도 돼요. 그래서 멀리 당겨도 떨리는 빠르기는 그대로예요.',
+   '이제 운동방정식과 나란히 놓으면 $-\\omega^2$과 $-\\dfrac{k}{m}$이 같아야 해요.$$\\omega^2=\\dfrac{k}{m}\\;\\Rightarrow\\;\\omega=\\sqrt{\\dfrac{k}{m}}$$제곱근은 미분을 <b>두 번</b> 해서 $\\omega$가 두 번 곱해졌기 때문이에요.'],
+  mk:cv=>Plot(cv,wave,{w:1,mode:'slope'})},
+ {id:'omega',br:['unit'],type:'slots',tag:'수식 조립 · 각진동수',
+  prompt:'방금 유도한 각진동수 $\\omega$를 블록으로 조립하세요.',
+  tpl:['\\omega\\;=',{frac:[0,1]}],ans:[['k','m']],answer:'$\\omega=\\sqrt{k/m}$',
+  blocks:[{id:'k',tex:'k'},{id:'m',tex:'m'},{id:'g',tex:'g'},{id:'A',tex:'A'}],
+  hints:['앞 카드에서 $\\ddot{x}=-\\omega^2x$와 $\\ddot{x}=-\\dfrac{k}{m}x$를 나란히 놓았죠.','$k$가 커지면 빨라졌어요. 그러니 $k$는 위(분자), $m$은 아래(분모)!'],
+  judge:sel=>{if(sel[0]==='k'&&sel[1]==='m')return{ok:true};
+   if(sel.includes('g'))return{ok:false,mis:'용수철과 진자 혼동',fb:'$g$(중력 가속도)는 <b>진자</b>의 식 $\\omega=\\sqrt{g/L}$에 나와요. 용수철 진동에는 안 들어가요.'};
+   if(sel.includes('A'))return{ok:false,mis:'진폭과 진동수 혼동',fb:'$A$는 진폭(얼마나 멀리 당겼는지)이에요. 멀리 당겨도 떨리는 빠르기는 그대로예요.'};
+   return{ok:false,mis:'분자·분모 뒤바뀜',fb:'위아래가 바뀌었어요. 단단할수록($k$↑) 빨라져야 하니 $k$가 위에 있어야 해요.'}},
+  explain:'$\\omega^2=k/m$에서 $\\omega=\\sqrt{k/m}$. 단단할수록 빨리, 무거울수록 느리게라는 감과도 맞고, 단위도 맞아요: $\\sqrt{\\mathrm{(N/m)/kg}}=\\mathrm{s^{-1}}$'},
+ {id:'tdef',brs:{0:['cossin','rad'],2:['rad']},type:'concept',tag:'새 개념 · 주기',simH:150,simMin:104,
+  prompt:'$\\omega$를 바꾸며 색칠된 구간(한 번 왕복하는 시간)이 어떻게 변하는지 보세요.',
+  knob:{key:'w',tex:'\\omega',lab:'빠르기',min:.5,max:2.5,step:.05,val:1,aria:'각진동수 오메가'},
+  steps:['$\\cos$는 안에 든 각도가 $2\\pi$(한 바퀴)만큼 늘어날 때마다 같은 값을 반복해요.',
+   '$x=A\\cos\\omega t$에서 각도는 $\\omega t$예요. 한 번 왕복하는 시간 $T$ 동안 각도가 딱 $2\\pi$ 늘어나야 하니까$$\\omega T=2\\pi\\;\\Rightarrow\\;T=\\dfrac{2\\pi}{\\omega}$$',
+   '$\\omega$는 "1초에 각도가 몇 라디안 늘어나는가"예요. 그래서 이름이 <b>각</b>진동수예요. 여기에 $\\omega=\\sqrt{k/m}$을 넣으면$$T=2\\pi\\sqrt{\\dfrac{m}{k}}$$'],
+  mk:cv=>Plot(cv,wave,{w:1,mode:'period'})},
+ {id:'period',br:['rad'],type:'slots',tag:'예측 · 주기',simH:190,simMin:136,
+  prompt:'질량을 <b>4배</b>로 늘리면 한 번 왕복하는 시간(주기 $T$)은 몇 배가 될까요? 고른 뒤 두 상자를 나란히 움직여 볼게요.',
+  tpl:["T'\\;=\\;T\\;\\times",0],ans:[['2']],answer:'$2$배',
+  blocks:[{id:'2',tex:'2'},
+   {id:'4',tex:'4',mis:'제곱근 누락',fb:'주기에는 제곱근이 붙어요: $T=2\\pi\\sqrt{m/k}$. 그래서 4배가 그대로 4배가 되진 않아요.'},
+   {id:'h',tex:'\\tfrac{1}{2}',mis:'질량과 주기 관계 반대',fb:'무거우면 <b>느려지니까</b> 한 번 왕복하는 시간은 <b>길어져요</b>.'},
+   {id:'1',tex:'1',mis:'주기가 질량과 무관하다는 오해',fb:'진폭과 달리 질량은 주기를 바꿔요. 아래 상자들의 왕복 횟수를 비교해 보세요.'}],
+  hints:['주기는 $\\omega$의 역수에 비례해요: $T=2\\pi/\\omega=2\\pi\\sqrt{m/k}$','$m$이 4배면 $\\sqrt{m}$은 몇 배일까요?'],
+  explain:'$T=2\\pi\\sqrt{m/k}$이니까 $\\sqrt{4}=2$배. 가벼운 상자가 두 번 왕복할 때 무거운 상자는 한 번 왕복해요.',
+  mk:cv=>Sim(cv,[Object.assign({m:1,label:'m',cntOn:true},PUR),Object.assign({m:4,label:'4m',cntOn:true},ORG)],{x0:1}),
+  run:()=>{st.sim&&st.sim.go()}},
+ {id:'fix',br:['unit'],type:'fix',tag:'틀린 줄 찾기 · 유도 검증',err:4,
+  prompt:'친구가 $\\omega$를 유도했는데 한 줄이 틀렸어요. 틀린 줄을 찾아 탭하세요.',
+  prompt2:'찾았어요! 이제 그 줄을 올바르게 고쳐 주세요.',
+  lines:['m\\ddot{x}=-kx','\\ddot{x}=-\\tfrac{k}{m}\\,x','x(t)=A\\cos(\\omega t)\\ \\text{로 두면}','\\ddot{x}=-A\\omega^2\\cos(\\omega t)=-\\omega^2x','\\therefore\\ \\omega^2=\\tfrac{m}{k}'],
+  tpl:['\\therefore\\ \\omega^2\\;=',0],ans:[['km1']],answer:'$\\omega^2=k/m$',
+  blocks:[{id:'km1',tex:'\\dfrac{k}{m}'},
+   {id:'mk',tex:'\\dfrac{m}{k}',mis:'계수 옮기기 실수',fb:'그게 원래 틀린 식이에요. 2번 줄과 4번 줄에서 $x$ 앞의 숫자를 비교해 보세요.'},
+   {id:'sq',tex:'\\sqrt{k/m}',mis:'ω와 ω² 혼동',fb:'그건 $\\omega$예요. 이 줄은 $\\omega^2$을 구하고 있어요.'},
+   {id:'km',tex:'km',mis:'차원 확인 생략',fb:'$km$은 단위가 맞지 않아요. $\\omega^2$은 $\\mathrm{s^{-2}}$가 나와야 해요.'}],
+  hints:['각 줄은 바로 윗줄에서 한 단계씩 바뀌어요. 앞에서 배운 $\\omega=\\sqrt{k/m}$과 맞는지 보세요.','2번 줄과 4번 줄은 둘 다 "$\\ddot{x}=(\\text{숫자})\\times x$" 꼴이에요. $x$ 앞 숫자가 같아야 해요.'],
+  hints2:['2번 줄에서 $x$ 앞의 숫자는 $k/m$이에요. 4번 줄에서는 $\\omega^2$이고요.'],
+  explain:'2번과 4번 줄을 비교하면 $\\omega^2=k/m$. 유도할 땐 한 줄씩 <b>단위</b>를 확인하면 이런 실수를 잡을 수 있어요.'},
+ {id:'work',brs:{3:['avgv']},type:'concept',tag:'새 개념 · 일과 에너지',simH:160,simMin:92,
+  prompt:'슬라이더로 용수철을 늘려 보세요. 그래프는 늘린 길이 $x$에 따라 필요한 힘 $kx$예요.',
+  knob:{key:'x',tex:'x',lab:'늘린 길이',min:.1,max:1.5,step:.05,val:1,aria:'늘린 길이 x'},
+  steps:['물체를 힘 $F$로 거리 $d$만큼 밀면, 그만큼 에너지를 넣어준 거예요. 이걸 <b>일</b>이라고 해요.$$W=Fd$$',
+   '그런데 용수철은 늘릴수록 힘이 커져서 그냥 곱할 수 없어요. 그래서 잘게 나눠 (작은 힘 × 작은 거리)를 모두 더해요. 주황 막대들의 넓이 합, 즉 <b>그래프 아래 넓이</b>예요. (이게 바로 적분이에요.)',
+   '그래프 아래는 밑변 $x$, 높이 $kx$인 삼각형이에요.$$W=\\tfrac12\\cdot x\\cdot kx=\\tfrac12 kx^2$$이만큼의 에너지가 용수철에 저장돼요. 이게 <b>탄성 에너지</b>예요.',
+   '운동 에너지도 같은 방법이에요. 정지한 질량 $m$을 힘 $F=ma$로 밀어 속력 $v$까지 만들면, 평균 속력 $\\tfrac{v}{2}$로 시간 $\\tfrac{v}{a}$ 동안 가니까 거리는 $d=\\dfrac{v^2}{2a}$.$$W=ma\\cdot\\dfrac{v^2}{2a}=\\tfrac12 mv^2$$'],
+  mk:cv=>Plot(cv,fxArea,{x:1})},
+ {id:'e2x',type:'slots',tag:'예측 · 탄성 에너지',
+  prompt:'용수철을 <b>2배 더 멀리</b> 늘리면, 저장되는 탄성 에너지는?',
+  tpl:[{h:'탄성 에너지가'},0],ans:[['x4']],answer:'4배가 돼요',
+  blocks:[{id:'x4',w:'4배가 돼요'},
+   {id:'x2',w:'2배가 돼요',mis:'힘과 에너지 혼동',fb:'<b>힘</b>은 2배예요(워밍업 문제). 그런데 에너지는 2배 센 힘으로 2배 먼 거리를 미는 거라 2 × 2 = 4배예요. 삼각형의 밑변과 높이가 둘 다 2배가 되죠.'},
+   {id:'same',w:'그대로예요',mis:'힘과 변위의 관계',fb:'더 멀리 늘릴수록 그래프 아래 삼각형이 커져요. 에너지도 커져요.'},
+   {id:'x8',w:'8배가 돼요',mis:'거듭제곱 차수',fb:'$\\tfrac12 kx^2$은 $x$의 <b>제곱</b>이라 $2^2=4$배예요. 세제곱이 아니에요.'}],
+  hints:['그래프에서 삼각형의 밑변과 높이가 각각 몇 배가 될까요?','$\\tfrac12 kx^2$에서 $x$가 2배면?'],
+  explain:'$\\tfrac12 kx^2$이라 $x$가 2배면 에너지는 4배. 힘은 2배인데 에너지는 4배라는 차이가 핵심이에요.'},
+ {id:'energy',brs:{2:['small']},type:'concept',tag:'새 개념 · 에너지 보존',simH:200,simMin:136,
+  prompt:'상자를 끌었다 놓고 두 막대를 보세요. 파랑은 운동 에너지 $\\tfrac12 mv^2$, 주황은 탄성 에너지 $\\tfrac12 kx^2$예요.',
+  steps:['한쪽이 줄면 다른 쪽이 늘어요. 양 끝에선 멈추니까 전부 탄성 에너지, 가운데선 가장 빠르니까 전부 운동 에너지예요.',
+   '그런데 합이 <b>정말</b> 일정할까요? 미분으로 확인할 수 있어요. 합이 안 변하면 시간에 대한 변화율이 0이어야 하니까요.',
+   '도구 하나만 준비해요. $x$가 $\\Delta x$만큼 변하면 $x^2$은 $(x+\\Delta x)^2-x^2=2x\\,\\Delta x+(\\Delta x)^2$만큼 변해요. $(\\Delta x)^2$은 훨씬 작아 무시하고, $\\Delta t$로 나눠 $\\Delta t\\to0$으로 보내면$$\\dfrac{d}{dt}x^2=2x\\dot{x}$$',
+   '이걸 쓰면 ($v=\\dot{x}$)$$\\dfrac{dE}{dt}=m\\dot{x}\\ddot{x}+kx\\dot{x}=\\dot{x}\\,(m\\ddot{x}+kx)$$괄호 안은 운동방정식 $m\\ddot{x}=-kx$ 때문에 정확히 0! 그래서 에너지는 <b>보존</b>돼요.'],
+  mk:cv=>{const S=Sim(cv,[Object.assign({m:1},PUR)],{x0:1,drag:true,energy:true});S.go();return S}},
+ {id:'boss',type:'order',boss:true,tag:'보스전 · 최대 속력',
+  prompt:'에너지 보존으로 최대 속력 $v_{max}$를 구하는 순서대로 카드를 놓으세요. 함정 카드가 하나 있어요!',
+  ans:[['a','b','c','d'],['a','c','b','d']],answer:'보존 선언 → 양 끝의 에너지 → 가운데의 에너지 → 같다고 놓기 (2·3번은 바꿔도 정답)',
+  blocks:[{id:'a',txt:'총에너지 보존',tex:'E=\\tfrac12 mv^2+\\tfrac12 kx^2'},
+   {id:'b',txt:'양 끝: 멈춤 (v=0)',tex:'E=\\tfrac12 kA^2'},
+   {id:'c',txt:'가운데: 가장 빠름',tex:'E=\\tfrac12 m v_{max}^2'},
+   {id:'d',txt:'두 식을 같다고 놓기',tex:'v_{max}=A\\sqrt{k/m}'},
+   {id:'e',txt:'가운데: 가속도 최대',tex:'a_{max}=\\omega^2A',mis:'가운데와 끝점 혼동',fb:'가속도는 힘이 가장 센 <b>양 끝</b>에서 최대예요. 가운데에서는 힘이 0이에요.'}],
+  hints:['맨 처음엔 "무엇이 보존되는지"부터 말해요.','양 끝과 가운데, 두 곳의 에너지를 각각 쓰고 마지막에 같다고 놓아요.','가속도 카드는 함정이에요!'],
+  judge:sel=>{const ok=[['a','b','c','d'],['a','c','b','d']].some(a=>a.every((x,i)=>x===sel[i]));if(ok)return{ok:true};
+   if(sel.includes('e'))return{ok:false,mis:'가운데와 끝점 혼동',fb:'가속도 카드는 함정이에요. 가속도는 힘이 가장 센 <b>양 끝</b>에서 최대고, 이 유도엔 필요 없어요.'};
+   if(sel[0]!=='a')return{ok:false,mis:'유도의 출발점',fb:'먼저 <b>무엇이 보존되는지</b> 말해야 두 곳의 에너지를 비교할 수 있어요.'};
+   return{ok:false,mis:'결론의 위치',fb:'결론 $v_{max}$는 두 곳의 에너지 식이 다 있어야 나와요. 마지막에 둬야 해요.'}},
+  explain:'보존 → 두 곳의 에너지 → 같다고 놓기. 결과는 $v_{max}=A\\omega$. 2번과 3번 카드는 순서를 바꿔도 정답이에요.'}
+];
+
+/* ---------- state ---------- */
+const app=$('#app'),main=$('#main'),chk=$('#chk'),sheet=$('#sheet');
+const st={brs:[],gapSeen:[],q:[],hearts:5,xp:0,xpShown:0,combo:0,maxc:0,right:0,tries:0,mis:[],t0:0,done:0,sim:null,busy:false,phase:0,sel:[],lineSel:-1,screen:'home',step:0,hint:0,placeN:0,tut:false};
+const cur=()=>st.q[0];
+function stopSim(){if(st.sim){st.sim.stop();st.sim=null}}
+function fit(){main.classList.remove('t1','t2');for(const c of['t1','t2']){if(main.scrollHeight<=main.clientHeight+1)return;main.classList.add(c)}}
+function tighten(){for(const c of['t1','t2']){if(main.scrollHeight<=main.clientHeight+1)return;main.classList.add(c)}}
+addEventListener('resize',()=>{if(st.screen)fit()});
+function hdr(){$('#hearts').textContent='♥ '+st.hearts;$('#bar').style.width=(st.done/QS.length*100)+'%';const c=$('#combo');c.textContent=st.combo>=2?'콤보 '+st.combo:'';c.classList.toggle('on',st.combo>=2);c.classList.toggle('hot',st.combo>=5);$('#barw').classList.toggle('fire',st.combo>=3)}
+const inner=b=>b.w?`<span class="w">${b.w}</span>`:b.txt?`<span class="ct">${b.txt}</span>${K(b.tex)}`:K(b.tex);
+const pool=(bs,col)=>`<div class="pool${col?' col':''}" id="pool">${shuffle(bs).map(b=>`<button class="blk${b.txt?' card':''}" data-b="${b.id}">${inner(b)}</button>`).join('')}</div>`;
+const tpl=items=>items.map(it=>typeof it==='string'?`<span class="tx">${K(it)}</span>`:typeof it==='number'?`<span class="slot" data-s="${it}"></span>`:it.h?`<span class="tx h">${it.h}</span>`:it.fr?`<span class="frac"><span class="slot" data-s="${it.fr[0]}"></span><b></b><span class="slot" data-s="${it.fr[1]}"></span></span>`:`<span class="sqrt"><s>√</s><span class="rad"><span class="frac"><span class="slot" data-s="${it.frac[0]}"></span><b></b><span class="slot" data-s="${it.frac[1]}"></span></span></span></span>`).join('');
+const gloss=g=>g?`<div class="gloss">${g.map(x=>`<span class="gl">${K(x[0])}<small>${x[1]}</small></span>`).join('')}</div>`:'';
+
+/* ---------- screens ---------- */
+function home(){
+  brReset();stopSim();st.screen='home';$('#hd').classList.add('hide');sheet.className='sheet';app.classList.remove('sheeton');
+  const xp=store.get('xp',0),sk=store.get('streak',0);
+  const nodes=[['1','단진동',1],['2','감쇠 진동',0],['3','강제 진동 · 공명',0],['B','보스 · 결합 진동',0]];
+  const off=[0,56,-10,-60];
+  main.innerHTML=`<div class="home"><p class="tag">고전역학 · 1단원</p><h1>진동과 파동</h1><p class="sub">짧은 개념 → 블록으로 식 만들기 → 눈으로 확인</p>
+   <div class="stats"><span class="chip"><b>연속 ${sk}일</b></span><span class="chip"><i>${xp} XP</i></span><button class="chip" id="mute">${muted?'소리 꺼짐':'소리 켜짐'}</button></div>
+   <div class="say" style="justify-content:center;margin-top:16px"><span class="face" id="face">(•ᴗ•)</span><div class="bub" style="flex:0 1 auto;text-align:left">15분쯤 걸려요. 모르는 건 힌트를 눌러요!</div></div>
+   <div class="path">${nodes.map((n,i)=>`<div class="nd${n[2]?' on':''}" style="transform:translateX(${off[i]}px)"><button class="node${n[2]?' cur':' lock'}" ${n[2]?'id="go"':'tabindex="-1" aria-disabled="true"'} aria-label="${n[1]}">${n[0]}</button><span class="nl">${n[1]}</span></div>`).join('')}</div>
+   <p class="note">프로토타입 · 1단원 첫 레슨만 플레이할 수 있어요</p></div>`;
+  $('#ft').classList.remove('hide');chk.className='btn pur';chk.textContent='레슨 시작';
+  fit();$('#go').onclick=start;
+  $('#mute').onclick=e=>{muted=!muted;store.set('mute',muted);e.target.textContent=muted?'소리 꺼짐':'소리 켜짐';if(!muted){au();sfx.tap()}};
+}
+function start(){
+  au();sfx.click();Object.assign(st,{q:[...QS],hearts:5,xp:0,xpShown:0,combo:0,maxc:0,right:0,tries:0,mis:[],brs:[],gapSeen:[],t0:Date.now(),done:0,phase:0,screen:'lesson',tut:false});
+  $('#xpc').textContent='0 XP';$('#hd').classList.remove('hide');hdr();render();
+}
+function render(){
+  const q=cur();stopSim();st.busy=false;st.sel=[];st.lineSel=-1;st.step=0;st.seen=0;st.hint=0;st.placeN=0;app.classList.remove('sheeton');sheet.className='sheet';sheet.innerHTML='';$('#ft').classList.remove('hide');
+  const fix1=q.type==='fix'&&st.phase===1,hints=fix1?q.hints2:q.hints;
+  chk.className='btn'+(q.type==='concept'?' pur':'');
+  chk.textContent=q.type==='concept'?(q.steps.length>1?`다음 (1/${q.steps.length})`:'알겠어요'):'확인';
+  const cvs=()=>`<canvas class="sim" id="cv" style="--h:${q.simH||150}px${q.simMin?`;--mn:${q.simMin}px`:''}"></canvas>`;
+  let h=`<div class="top${q.boss?' bossr':''}"><p class="tag${q.type==='concept'?' new':''}">${q.tag}</p>${q.boss?'<span class="hp"><i id="hp"></i></span>':''}${hints?`<button class="hintb" id="hintb">힌트 0/${hints.length}</button>`:''}</div><div class="say"><span class="face" id="face">${fix1?'(•̀ᴗ•́)':'(•ᴗ•)'}</span><div class="bub">${rich(fix1?q.prompt2:q.prompt)}</div></div>`;
+  if(hints)h+=`<div id="hints"></div>`;
+  if(q.type==='concept'){
+    if(q.mk)h+=cvs();
+    if(q.sliders)h+=`<div class="sl"><label>단단함 ${K('k')} <b id="kv">1.0</b></label><input type="range" id="ks" min="0.25" max="4" step="0.25" value="1" aria-label="용수철 상수 k"></div><div class="sl"><label>질량 ${K('m')} <b id="mv">1.0</b></label><input type="range" id="ms" min="0.25" max="4" step="0.25" value="1" aria-label="질량 m"></div><p class="tout" id="tout"></p>`;
+    if(q.knob)h+=`<div class="sl"><label>${q.knob.lab||''} ${K(q.knob.tex)} <b id="knv"></b></label><input type="range" id="kn" min="${q.knob.min}" max="${q.knob.max}" step="${q.knob.step}" aria-label="${q.knob.aria}"></div>`;
+    if(q.dtSlider)h+=`<div class="sl"><label>간격 ${K('\\Delta t')} <b id="dtv"></b></label><input type="range" id="dts" min="0.02" max="2" step="0.01" aria-label="시간 간격"></div>`;
+    h+=gloss(q.gloss)+`<div class="steps">${q.steps.map((s,i)=>`<div class="stp${i?' hid':''}">${rich(s)}${gapsHtml(q.brs&&q.brs[i])}</div>`).join('')}</div>`+(q.steps.length>1?`<div class="dots">${q.steps.map((_,i)=>`<button class="dot${i?'':' on'}" data-d="${i}" aria-label="${i+1}번째 설명"${i?' disabled':''}></button>`).join('')}</div>`:'');
+  }
+  else if(q.type==='slots')h+=`${q.simH?cvs():''}${gloss(q.gloss)}<div class="eq" id="zone">${tpl(q.tpl)}</div>${pool(q.blocks)}`;
+  else if(q.type==='fix'&&!fix1)h+=`<div class="lines" id="zone">${q.lines.map((l,i)=>`<button class="ln" data-l="${i}"><span class="n">${i+1}</span>${K(l)}</button>`).join('')}</div>`;
+  else if(fix1)h+=`<div class="lines">${q.lines.slice(0,q.err).map((l,i)=>`<div class="ln st"><span class="n">${i+1}</span>${K(l)}</div>`).join('')}</div><div class="eq" id="zone">${tpl(q.tpl)}</div>${pool(q.blocks)}`;
+  else if(q.type==='order')h+=`<div class="olist" id="zone">${q.ans[0].map((_,i)=>`<div class="orow"><span class="onum">${i+1}</span><span class="slot wide" data-s="${i}"></span></div>`).join('')}</div>${pool(q.blocks,1)}`;
+  main.innerHTML=h;main.scrollTop=0;app.scrollTop=0;fit();
+  if(q.mk)st.sim=q.mk($('#cv'));
+  if(q.knob){const S=st.sim,kn=$('#kn'),kb=q.knob,upd=()=>{S.set(kb.key,+kn.value);$('#knv').textContent=(+kn.value).toFixed(2)};kn.value=kb.val;upd();kn.oninput=()=>{upd();if(Math.random()<.4)sfx.tick()}}
+  if(q.onStep){const S=st.sim;setTimeout(()=>{if(st.sim===S&&st.step===0)q.onStep(0,S)},900)}
+  if(q.dtSlider){const S=st.sim,ds=$('#dts');ds.value=S.dt;$('#dtv').textContent=S.dt.toFixed(2);ds.oninput=()=>{S.set('dt',+ds.value);$('#dtv').textContent=S.dt.toFixed(2);if(Math.random()<.4)sfx.tick()}}
+  if(q.sliders){const S=st.sim,ks=$('#ks'),ms=$('#ms');const upd=e=>{S.k=+ks.value;S.rows[0].m=+ms.value;$('#kv').textContent=S.k.toFixed(2).replace(/0$/,'');$('#mv').textContent=S.rows[0].m.toFixed(2).replace(/0$/,'');$('#tout').textContent=`한 번 왕복하는 데 ${(2*Math.PI*Math.sqrt(S.rows[0].m/S.k)/2.2).toFixed(2)}초`;if(e){S.go();sfx.tick()}};ks.oninput=upd;ms.oninput=upd;upd()}
+  st.sel=Array($$('.slot',main).length).fill(null);
+  $$('.ln[data-l]').forEach(l=>l.onclick=()=>pickLine(+l.dataset.l));
+  const hb=$('#hintb');if(hb)hb.onclick=()=>showHint(hints);
+  $$('.dot',main).forEach(d=>d.onclick=()=>{if(!st.busy){showStep(+d.dataset.d);sfx.tap()}});
+  if(!RM)main.animate([{opacity:0,transform:'translateX(36px)'},{opacity:1,transform:'none'}],{duration:240,easing:'cubic-bezier(.2,.9,.3,1)'});
+  if(q.type==='slots'&&!st.tut){st.tut=true;const b=$('#pool .blk');if(b){b.classList.add('bounce');setTimeout(()=>toast('블록을 탭하거나 끌어서 빈칸에 넣어요'),500)}}
+  if(q.boss){setTimeout(()=>{sfx.boss();buzz([40,30,70]);shake(app,12);floatTxt('보스전!',innerWidth/2,innerHeight*.38,'bossf',1300)},250)}
+}
+function showHint(hints){
+  if(st.busy||!hints)return;if(st.hint>=hints.length){toast('힌트를 다 봤어요');return}
+  const i=st.hint++;$('#hints').innerHTML=`<div class="hintbox pop"><b>힌트 ${i+1}</b>${rich(hints[i])}</div>`;
+  $('#hintb').textContent=`힌트 ${st.hint}/${hints.length}`;tighten();face('(•ᴗ•)ノ');sfx.page();buzz(8);
+}
+function pickLine(i){if(st.busy)return;st.lineSel=i;const l=$(`.ln[data-l="${i}"]`);$$('.ln[data-l]').forEach(x=>x.classList.toggle('sel',x===l));sfx.tap();buzz(6);popEl(l,1.04)}
+
+/* ---------- blocks: tap / drag / snap ---------- */
+const slotEl=i=>$(`.slot[data-s="${i}"]`,main),poolEl=id=>$(`#pool .blk[data-b="${id}"]`,main);
+function fillSlot(si,id,from){
+  const q=cur(),b=q.blocks.find(x=>x.id===id),s=slotEl(si);if(!s||!b)return;
+  if(st.sel[si])unplace(si,false);
+  const was=st.sel.indexOf(id);if(was>=0)unplace(was,false);
+  st.sel[si]=id;poolEl(id).classList.add('gone');s.classList.add('full');s.classList.remove('okf','badf');
+  s.innerHTML=`<span class="blk${b.txt?' card':''}" data-c="${si}" role="button" tabindex="0">${inner(b)}</span>`;
+  const chip=s.firstChild,n=st.placeN++;tighten();
+  const land=()=>{chip.style.opacity='';sfx.snap(n);buzz(12);const[x,y]=center(chip);burst(x,y,10,['#7c5cff','#ffffff','#ffc83d'],.55);ring(x,y,'#7c5cff',Math.max(90,chip.offsetWidth*1.6));
+    if(!RM){chip.animate([{transform:'scale(1.4,.65)'},{transform:'scale(.86,1.18)'},{transform:'scale(1.07,.94)'},{transform:'none'}],{duration:340,easing:'ease-out'});s.animate([{transform:'scale(.9)'},{transform:'scale(1.06)'},{transform:'none'}],{duration:280})}};
+  if(!from||RM){land();return}
+  chip.style.opacity='0';const to=chip.getBoundingClientRect();
+  const fl=document.createElement('span');fl.className='blk fly'+(b.txt?' card':'');fl.innerHTML=inner(b);document.body.appendChild(fl);
+  const a=fl.animate([{left:from.left+'px',top:from.top+'px',width:from.width+'px',height:from.height+'px',transform:'scale(1.1) rotate(-4deg)'},{left:to.left+'px',top:(to.top-18)+'px',width:to.width+'px',height:to.height+'px',transform:'scale(1.12) rotate(2deg)',offset:.75},{left:to.left+'px',top:to.top+'px',width:to.width+'px',height:to.height+'px',transform:'none'}],{duration:230,easing:'cubic-bezier(.45,0,.9,.5)',fill:'forwards'});
+  a.onfinish=()=>{fl.remove();land()};
+}
+function unplace(si,anim){
+  const id=st.sel[si];if(!id)return;st.sel[si]=null;const s=slotEl(si);s.innerHTML='';s.classList.remove('full','okf','badf');
+  const p=poolEl(id);p.classList.remove('gone');if(anim!==false){popEl(p,.6);sfx.tap();buzz(5)}
+}
+function nearSlot(x,y){let best=null,bd=90;$$('.slot',main).forEach(s=>{if(!s.offsetParent)return;const[cx,cy]=center(s);const d=Math.hypot(cx-x,cy-y);if(d<bd){bd=d;best=s}});return best}
+main.addEventListener('pointerdown',e=>{
+  const b=e.target.closest('#pool .blk');if(!b||b.classList.contains('gone')||st.busy)return;
+  au();e.preventDefault();const id=b.dataset.b,sx=e.clientX,sy=e.clientY;let drag=null,hov=null,r0=null;
+  const mv=ev=>{const dx=ev.clientX-sx,dy=ev.clientY-sy;
+    if(!drag&&Math.hypot(dx,dy)>6){r0=b.getBoundingClientRect();drag=b.cloneNode(true);drag.classList.add('fly');Object.assign(drag.style,{left:r0.left+'px',top:r0.top+'px',width:r0.width+'px',height:r0.height+'px'});document.body.appendChild(drag);b.classList.add('gone');sfx.lift();buzz(6)}
+    if(drag){const s=nearSlot(ev.clientX,ev.clientY);let tx=dx,ty=dy;
+      if(s){const[cx,cy]=center(s);const px=r0.left+r0.width/2+dx,py=r0.top+r0.height/2+dy;tx+=(cx-px)*.45;ty+=(cy-py)*.45}
+      drag.style.transform=`translate(${tx}px,${ty}px) rotate(${clamp(dx*.05,-8,8)}deg) scale(1.1)`;
+      if(s!==hov){hov&&hov.classList.remove('hov');hov=s;if(s){s.classList.add('hov');sfx.tick();buzz(4)}}}};
+  const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);
+    if(!drag){const si=st.sel.indexOf(null);if(si<0){toast('칸이 다 찼어요. 놓인 블록을 탭하면 빠져요');shake(b,4);return}fillSlot(si,id,b.getBoundingClientRect());return}
+    const r=drag.getBoundingClientRect();hov&&hov.classList.remove('hov');
+    if(hov){drag.remove();fillSlot(+hov.dataset.s,id,r)}
+    else{const a=drag.animate([{transform:drag.style.transform},{transform:'none'}],{duration:220,easing:'cubic-bezier(.3,1.4,.5,1)',fill:'forwards'});a.onfinish=()=>{drag.remove();b.classList.remove('gone');sfx.tap()}}};
+  addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up);
+});
+main.addEventListener('click',e=>{const c=e.target.closest('.slot .blk');if(c&&!st.busy)unplace(+c.dataset.c)});
+
+/* ---------- bridges: "모르겠어요?" → the missing basics, right where you got stuck ---------- */
+function circ(c,W,H,S,P){
+  const r=Math.min(H/2-18,W*.2),cx=r+22,cy=H/2,a=S.a,px=cx+r*Math.cos(a),py=cy-r*Math.sin(a);
+  c.strokeStyle=P.mut;c.lineWidth=1.5;c.beginPath();c.moveTo(cx-r-12,cy);c.lineTo(cx+r+12,cy);c.moveTo(cx,cy-r-12);c.lineTo(cx,cy+r+12);c.stroke();
+  c.strokeStyle=P.sub;c.lineWidth=2;c.beginPath();c.arc(cx,cy,r,0,7);c.stroke();
+  if(S.arc){c.strokeStyle='#7c5cff';c.lineWidth=6;c.beginPath();c.arc(cx,cy,r,0,-a,true);c.stroke()}
+  else{c.strokeStyle='#7c5cff';c.lineWidth=2;c.beginPath();c.arc(cx,cy,16,0,-a,true);c.stroke()}
+  c.strokeStyle=P.ink;c.lineWidth=2;c.beginPath();c.moveTo(cx,cy);c.lineTo(px,py);c.stroke();
+  c.strokeStyle='#1fb38a';c.lineWidth=4;c.beginPath();c.moveTo(px,cy);c.lineTo(px,py);c.stroke();
+  c.strokeStyle='#ff8a3d';c.beginPath();c.moveTo(cx,cy);c.lineTo(px,cy);c.stroke();
+  c.fillStyle='#7c5cff';c.beginPath();c.arc(px,py,7,0,7);c.fill();
+  const tx=cx+r+30,deg=Math.round(a*180/Math.PI);c.font='900 14px "Noto Sans KR",Nunito,sans-serif';
+  c.fillStyle='#7c5cff';c.fillText(`θ = ${a.toFixed(2)} rad`,tx,cy-34);c.fillStyle=P.sub;c.font='800 12px Nunito,sans-serif';c.fillText(`(= ${deg}°)`,tx,cy-18);
+  c.font='900 14px "Noto Sans KR",Nunito,sans-serif';
+  if(S.arc){c.fillStyle='#7c5cff';c.fillText(`호의 길이 = ${a.toFixed(2)}`,tx,cy+8)}
+  c.fillStyle='#e0661b';c.fillText(`cos θ = ${Math.cos(a).toFixed(2)}`,tx,cy+(S.arc?30:8));
+  c.fillStyle='#15966f';c.fillText(`sin θ = ${Math.sin(a).toFixed(2)}`,tx,cy+(S.arc?52:30));
+}
+const TH={key:'a',tex:'\\theta',lab:'돌린 각도',min:0,max:6.28,step:.01,val:1.05,aria:'각도 세타'};
+const BR={
+ slope:{title:'기울기가 뭐예요?',
+  pages:['기울기는 "오른쪽으로 1칸 갈 때 위로 몇 칸 가나"예요.$$\\text{기울기}=\\dfrac{\\text{세로 변화}}{\\text{가로 변화}}$$',
+   '오른쪽으로 갈수록 올라가면 기울기는 <b>양수</b>, 내려가면 <b>음수</b>, 평평하면 <b>0</b>이에요.',
+   '위치-시간 그래프에선 세로가 위치 $x$, 가로가 시간 $t$예요. 그래서 기울기 = 위치 변화 ÷ 시간 변화 = <b>속도</b>예요.'],
+  chk:{q:'그래프가 오른쪽 아래로 내려가는 구간의 기울기는?',a:[{t:'음수',ok:1},{t:'양수',fb:'오른쪽으로 갈 때 아래로 가면 세로 변화가 마이너스라서 기울기도 마이너스예요.'},{t:'0',fb:'0은 평평할 때예요. 내려가고 있으면 기울기가 있어요.'}],exp:'오른쪽으로 가면서 내려가면 세로 변화 ÷ 가로 변화가 음수예요.'}},
+ limit:{title:'"한없이 가깝게"가 뭐예요?',
+  pages:['$\\Delta t$를 딱 0으로 놓으면 $\\Delta x$도 0이라서 $\\dfrac{0}{0}$이 돼요. 이건 값이 정해지지 않아서 계산이 안 돼요.',
+   '그래서 0은 아니지만 0에 <b>계속 가까워지게</b> 해요. 앞의 그래프($t=1$)에서 $\\Delta t$를 0.1, 0.01, 0.001로 줄이면 기울기가 −0.867, −0.844, −0.842…로 어떤 값에 다가가요.',
+   '그 "다가가는 값"을 <b>극한</b>이라고 하고 이렇게 써요.$$\\lim_{\\Delta t\\to 0}$$"$\\Delta t$를 0에 한없이 가깝게 보내면"이라고 읽어요. 위 예시의 극한은 −0.841…이에요.'],
+  chk:{q:'$\\Delta t$를 정확히 0으로 놓으면 안 되는 이유는?',a:[{t:'0 ÷ 0이 돼서 값이 안 정해져서',ok:1},{t:'숫자가 너무 작아서 계산기가 못 세서',fb:'계산 능력의 문제가 아니에요. $\\Delta t=0$이면 $\\Delta x$도 0이라서 0 ÷ 0, 수학적으로 값이 없어요.'}],exp:'그래서 0에 "다가가는" 값, 극한을 써요.'}},
+ cossin:{title:'cos, sin이 뭐예요?',mk:cv=>Plot(cv,circ,{a:1.05}),knob:TH,h:150,
+  pages:['반지름 1인 원 위의 점을 각도 $\\theta$만큼 돌려요. 그 점의 <b>가로 위치</b>가 $\\cos\\theta$(주황), <b>세로 위치</b>가 $\\sin\\theta$(초록)예요. 슬라이더로 돌려 보세요.',
+   '한 바퀴 돌리는 동안 가로 위치 $\\cos\\theta$는 1 → 0 → −1 → 0 → 1로 왔다 갔다 해요. 용수철 상자처럼요!',
+   '그래서 왔다 갔다 하는 운동은 거의 다 $\\cos$, $\\sin$으로 써요. 값은 반지름이 1이니까 언제나 −1부터 1 사이예요.'],
+  sub:{0:['rad']},
+  chk:{q:'$\\cos\\theta$의 값이 될 수 <b>없는</b> 것은?',a:[{t:'2',ok:1},{t:'0',fb:'점을 위쪽 끝(90°)까지 돌리면 가로 위치가 0이에요. 그러니 0은 될 수 있어요.'},{t:'−1',fb:'반 바퀴 돌리면 점이 왼쪽 끝이라 가로 위치가 −1이에요.'}],exp:'반지름이 1인 원 위의 가로 위치라서 −1보다 작거나 1보다 클 수 없어요.'}},
+ rad:{title:'라디안, 2π가 뭐예요?',mk:cv=>Plot(cv,circ,{a:1.05,arc:true}),knob:TH,h:150,
+  pages:['라디안은 각도를 재는 또 다른 방법이에요. 반지름 1인 원에서 돌아간 <b>호의 길이</b>(보라색)를 그대로 각도로 써요.',
+   '원 둘레는 $2\\pi r$이고, 반지름이 1이면 $2\\pi\\approx6.28$이에요. 그래서$$\\text{한 바퀴}=360^\\circ=2\\pi,\\quad\\text{반 바퀴}=\\pi$$',
+   '왜 굳이 라디안을 쓸까요? 이렇게 재야 미분이 깔끔해요. $\\cos t$를 미분하면 딱 $-\\sin t$가 나와요. 도(°)로 재면 미분할 때마다 $\\tfrac{\\pi}{180}$이 따라붙어요.'],
+  chk:{q:'반 바퀴는 몇 라디안일까요?',a:[{t:'π (약 3.14)',ok:1},{t:'180',fb:'180은 도(°) 단위예요. 라디안으론 둘레 $2\\pi$의 절반이에요.'},{t:'2π',fb:'$2\\pi$는 한 바퀴예요.'}],exp:'둘레 $2\\pi$의 절반이니까 $\\pi$예요.'}},
+ chain:{title:'왜 기울기가 ω배가 돼요?',
+  pages:['$\\cos\\omega t$는 $\\cos t$를 시간 축으로 $\\omega$배 <b>빨리 감기</b>한 거예요. 원래 1초 걸리던 변화가 $\\tfrac{1}{\\omega}$초 만에 일어나요.',
+   '세로 변화는 그대로인데 가로(시간)가 $\\tfrac{1}{\\omega}$로 줄었어요. 기울기 = 세로 ÷ 가로니까 기울기는 $\\omega$배가 돼요.',
+   '그래서$$\\dfrac{d}{dt}\\cos\\omega t=-\\omega\\sin\\omega t$$한 번 더 미분하면 또 $\\omega$가 곱해져서 $-\\omega^2\\cos\\omega t$예요. 이걸 일반화한 게 <b>연쇄 법칙</b>이에요.'],
+  chk:{q:'$\\cos 3t$를 미분하면 앞에 곱해지는 수는?',a:[{t:'3',ok:1},{t:'1/3',fb:'3배 빨리 감기니까 같은 변화가 3배 짧은 시간에 일어나요. 기울기는 3배 <b>가팔라져요</b>.'}],exp:'3배 빨리 변하니 기울기도 3배: $-3\\sin 3t$예요.'}},
+ avgv:{title:'왜 평균 속력이 v/2예요?',
+  pages:['힘이 일정하면 가속도 $a$도 일정해요. 그러면 속력이 매초 똑같이 $a$씩 늘어요. 0, $a$, $2a$, $3a$, …',
+   '이렇게 <b>고르게</b> 늘어나면 평균은 처음과 끝의 딱 중간이에요. 0에서 $v$까지 늘었다면 평균 속력은 $\\tfrac{v}{2}$예요.',
+   '걸린 시간은 속력 $v$를 매초 $a$씩 채우는 시간이라 $\\tfrac{v}{a}$예요.$$d=\\tfrac{v}{2}\\cdot\\tfrac{v}{a}=\\dfrac{v^2}{2a}$$'],
+  chk:{q:'속력이 0에서 10 m/s까지 고르게 늘었다면 평균 속력은?',a:[{t:'5 m/s',ok:1},{t:'10 m/s',fb:'10은 마지막 순간의 속력이에요. 처음엔 0이었으니 평균은 중간인 5예요.'}],exp:'고르게 늘면 평균은 처음과 끝의 중간이에요.'}},
+ small:{title:'왜 (Δx)²은 무시해도 돼요?',
+  pages:['$\\Delta x$가 0.1이면 $(\\Delta x)^2$은 0.01, $\\Delta x$가 0.001이면 $(\\Delta x)^2$은 0.000001이에요. $\\Delta x$보다 <b>훨씬 빨리</b> 작아져요.',
+   '우리는 결국 $\\Delta t$로 나누고 $\\Delta t\\to0$으로 보내요. $2x\\Delta x$를 나누면 $2x\\dfrac{\\Delta x}{\\Delta t}\\to2x\\dot{x}$로 남아요.',
+   '그런데$$\\dfrac{(\\Delta x)^2}{\\Delta t}=\\Delta x\\cdot\\dfrac{\\Delta x}{\\Delta t}\\to0\\cdot\\dot{x}=0$$그래서 "대충 무시"가 아니라 극한에서 <b>정확히 0</b>이 돼요.'],
+  sub:{1:['limit']},
+  chk:{q:'$\\Delta x=0.01$이면 $(\\Delta x)^2$은?',a:[{t:'0.0001',ok:1},{t:'0.02',fb:'그건 $2\\Delta x$예요. 제곱은 0.01 × 0.01 = 0.0001이에요.'},{t:'0.001',fb:'0.01 × 0.01은 소수점 아래 네 자리, 0.0001이에요.'}],exp:'$\\Delta x$가 작을수록 제곱은 훨씬 더 작아져요.'}},
+ unit:{title:'N(뉴턴), 단위가 뭐예요?',
+  pages:['힘의 단위 N(뉴턴)은 $F=ma$에서 나왔어요. 1 kg을 1 m/s²로 가속하는 힘이 1 N이에요.$$\\mathrm{N}=\\mathrm{kg\\cdot m/s^2}$$',
+   '용수철 상수 $k$는 "1 m 늘릴 때 필요한 힘"이라 단위가 N/m예요. N을 풀어 쓰면 kg/s²이에요.',
+   '그러면 $\\dfrac{k}{m}$의 단위는 (kg/s²) ÷ kg = 1/s², 제곱근을 씌우면 1/s예요. $\\omega$는 "1초에 몇 라디안"이라 1/s가 맞아요. 단위가 맞는지 보면 식이 틀렸는지 빠르게 확인할 수 있어요.'],
+  chk:{q:'용수철 상수 $k$의 단위는?',a:[{t:'N/m',ok:1},{t:'N',fb:'$k$는 1 m 늘릴 때 필요한 힘이라 힘(N)을 길이(m)로 나눠요.'},{t:'m/N',fb:'반대예요. 힘 ÷ 길이, 즉 N/m예요.'}],exp:'힘 ÷ 늘어난 길이라서 N/m예요.'}}
+};
+const BRN={slope:'기울기',limit:'극한',cossin:'cos·sin',rad:'라디안',chain:'연쇄 법칙',avgv:'평균 속력',small:'아주 작은 양',unit:'단위'};
+const gapsHtml=(ids,lead)=>ids&&ids.length?`<div class="gaps"><span class="gq">${lead||'모르겠어요?'}</span>${ids.map(id=>BR[id]?`<button class="gc${st.gapSeen.includes(id)?' seen':''}" data-g="${id}">${st.gapSeen.includes(id)?'✓ ':''}${BR[id].title}</button>`:'').join('')}</div>`:'';
+const brg=$('#brg');let brSim=null;
+function brOpen(id){
+  if(!BR[id]||st.brs.some(b=>b.id===id))return;au();
+  st.brs.push({id,i:0,solved:false});if(!st.gapSeen.includes(id))st.gapSeen.push(id);
+  const g=store.get('gaps',{});g[id]=(g[id]||0)+1;store.set('gaps',g);
+  sfx.page();buzz(8);brRender();requestAnimationFrame(()=>brg.classList.add('on'));
+}
+function brClose(){
+  sfx.tap();st.brs.pop();
+  if(st.brs.length){brRender();return}
+  if(brSim){brSim.stop();brSim=null}brg.classList.remove('on');
+  $$('.gc',app).forEach(c=>{const id=c.dataset.g;if(st.gapSeen.includes(id)&&!c.classList.contains('seen')){c.classList.add('seen');c.textContent='✓ '+BR[id].title}});
+}
+function brRender(){
+  if(brSim){brSim.stop();brSim=null}
+  const t=st.brs[st.brs.length-1],b=BR[t.id],n=b.pages.length,quiz=t.i>=n;
+  let h=`<div class="brh"><button class="x" id="brx" aria-label="돌아가기">←</button><div><p class="tag">기초 다리${st.brs.length>1?' · 한 단계 더 아래':''}</p><h2>${b.title}</h2></div></div><div class="brb">`;
+  if(b.mk&&!quiz)h+=`<canvas class="sim" id="brcv" style="--h:${b.h||150}px;--mn:96px"></canvas>`;
+  if(b.knob&&!quiz)h+=`<div class="sl"><label>${b.knob.lab} ${K(b.knob.tex)} <b id="brkv"></b></label><input type="range" id="brkn" min="${b.knob.min}" max="${b.knob.max}" step="${b.knob.step}" value="${t.kv==null?b.knob.val:t.kv}" aria-label="${b.knob.aria}"></div>`;
+  if(!quiz)h+=`<div class="steps">${b.pages.map((p,j)=>`<p class="stp${j===t.i?'':' hid'}">${rich(p)}</p>`).join('')}</div><div class="dots">${b.pages.map((_,j)=>`<span class="dot${j===t.i?' on':j<t.i?' seen':''}"></span>`).join('')}</div>${gapsHtml(b.sub&&b.sub[t.i],'이것도 막히면')}`;
+  else h+=`<p class="tag" style="margin-top:8px">확인 문제</p><p class="bqq">${rich(b.chk.q)}</p>${(t.order||(t.order=shuffle(b.chk.a.map((_,j)=>j)))).map(j=>`<button class="bo" data-o="${j}">${rich(b.chk.a[j].t)}</button>`).join('')}<div id="bqf"></div>`;
+  h+=`</div><div class="brf"><button class="btn teal" id="brn">${quiz?(t.solved?'이해했어요 · 돌아가기':'답을 골라 보세요'):(t.i<n-1?`다음 (${t.i+1}/${n})`:'확인 문제 풀기')}</button></div>`;
+  brg.innerHTML=h;
+  if(b.mk&&!quiz){brSim=b.mk($('#brcv'));const kn=$('#brkn'),upd=()=>{brSim.set(b.knob.key,+kn.value);t.kv=+kn.value;$('#brkv').textContent=(+kn.value).toFixed(2)};upd();kn.oninput=()=>{upd();if(Math.random()<.3)sfx.tick()}}
+  $('#brx').onclick=brClose;
+  $('#brn').onclick=()=>{if(!quiz){t.i++;sfx.page();buzz(6);brRender();if(!RM)$('.brb',brg).animate([{opacity:0,transform:'translateX(24px)'},{opacity:1,transform:'none'}],{duration:200});return}
+    if(t.solved)brClose();else{toast('위에서 답을 하나 골라 보세요');shake($('#brn'),5)}};
+  $$('.bo',brg).forEach(o=>o.onclick=()=>{if(t.solved)return;const a=b.chk.a[+o.dataset.o],f=$('#bqf');
+    if(a.ok){t.solved=true;o.classList.add('ok');sfx.ok(2);buzz(25);const[x,y]=center(o);burst(x,y,26,['#0e8496','#1fb38a','#ffc83d','#ffffff'],.9);stamp('이해 완료!',x,y);
+      f.className='bqf ok';f.innerHTML=`<b>맞아요!</b> ${rich(b.chk.exp)}`;const bn=$('#brn');bn.textContent='이해했어요 · 돌아가기';popEl(bn,1.08)}
+    else{o.classList.add('bad');sfx.bad();buzz([30,30,40]);noShake(o);f.className='bqf bad';f.innerHTML=rich(a.fb)}});
+}
+app.addEventListener('click',e=>{const g=e.target.closest('.gc');if(g){e.preventDefault();brOpen(g.dataset.g)}});
+function brReset(){st.brs=[];if(brSim){brSim.stop();brSim=null}brg.classList.remove('on')}
+
+/* ---------- checking ---------- */
+function nudge(t){toast(t);shake(chk,6);sfx.tap();buzz(15)}
+async function check(){
+  if(st.screen!=='lesson'){start();return}
+  if(st.busy||st.brs.length)return;au();const q=cur();
+  if(q.type==='concept'){
+    const ps=$$('.stp',main);
+    if(st.step<ps.length-1){st.seen=Math.max(st.seen||0,st.step+1);showStep(st.step+1);sfx.page();buzz(6);return}
+    st.busy=true;st.done++;hdr();sfx.snap(2);const[x,y]=center(chk);burst(x,y-30,16,null,.7);popEl($('#bar'),1.1);await sleep(200);next(true);return}
+  if(q.type==='fix'&&st.phase===0){
+    if(st.lineSel<0){nudge('틀린 줄을 탭해서 골라주세요');return}
+    if(st.lineSel===q.err){st.busy=true;const ln=$(`.ln[data-l="${q.err}"]`);ln.classList.add('badl');sfx.thump();buzz(25);ln.animate([{transform:'scale(1.08)'},{transform:'scale(1.08)',offset:.6},{transform:'none'}],{duration:200});await sleep(120);const[x,y]=center(ln);burst(x,y,22,['#f0506e','#ffc83d','#ffffff'],.9);ring(x,y,'#f0506e',220);stamp('찾았다!',x,y);shake(app,5);face('(•̀ᴗ•́)');await sleep(800);st.phase=1;render();return}
+    return verdict(q,{ok:false,mis:'유도 검증',fb:'그 줄은 맞아요. 앞에서 배운 $\\omega=\\sqrt{k/m}$과 비교해 보면 어느 줄이 이상할까요?',answer:'5번 줄 ($\\omega^2=m/k$ → 뒤집혔어요)'});
+  }
+  if(st.sel.includes(null)){nudge(q.type==='order'?'카드를 모두 놓아주세요':'빈칸을 모두 채워주세요');return}
+  sfx.click();verdict(q,(q.judge||dj(q))(st.sel));
+}
+function showStep(i){
+  const ps=$$('.stp',main);if(!ps[i])return;st.step=i;st.seen=Math.max(st.seen||0,i);
+  ps.forEach((p,j)=>p.classList.toggle('hid',j!==i));popEl(ps[i],.94);
+  $$('.dot',main).forEach((d,j)=>{d.classList.toggle('on',j===i);d.classList.toggle('seen',j!==i&&j<=st.seen);d.disabled=j>st.seen});
+  chk.textContent=i<ps.length-1?`다음 (${i+1}/${ps.length})`:'알겠어요';
+  const q=cur();if(q&&q.onStep&&st.sim)q.onStep(i,st.sim);
+}
+function shrinkDt(S){const ds=$('#dts'),a=S.dt,t0=performance.now(),D=RM?1:1600;let last=0;
+  (function f(now){if(!S.on)return;const k=clamp((now-t0)/D,0,1),e=1-(1-k)**3,v=a+(0.02-a)*e;S.set('dt',v);if(ds){ds.value=v;$('#dtv').textContent=v.toFixed(2)}
+    if(now-last>110){sfx.tick();last=now}if(k<1)requestAnimationFrame(f);else{sfx.snap(3);buzz(10)}})(t0)}
+async function verdict(q,res){
+  st.busy=true;st.tries++;const zone=$('#zone')||main,slots=$$('.slot',main);
+  if(res.ok){
+    slots.forEach(s=>s.classList.add('okf'));sfx.thump();buzz(35);
+    if(!RM){zone.classList.add('flash');zone.style.transform='scale(1.1)'}
+    await sleep(130);zone.classList.remove('flash');zone.style.transform='';
+    st.combo++;st.maxc=Math.max(st.maxc,st.combo);st.right++;st.done++;const gain=(q.boss?30:10)+Math.min(st.combo-1,5)*2;st.xp+=gain;
+    sfx.ok(st.combo);const[x,y]=center(zone);burst(x,y,q.boss?80:36,null,q.boss?1.6:1.1);ring(x,y,'#1fb38a',zone.offsetWidth);stamp(q.boss?'격파!':['정답!','좋아요!','완벽!'][Math.random()*3|0],x,y);shake(app,q.boss?14:7);
+    face(st.combo>=3?'\\(★ᴗ★)/':'(★ᴗ★)');hdr();if(st.combo>=2)popEl($('#combo'),2);
+    xpFly(zone,gain);
+    if(q.boss){const hp=$('#hp');if(hp)hp.style.width='0%';setTimeout(()=>{sfx.win();burst(innerWidth/2,innerHeight*.3,70,null,1.7)},450)}
+    await sleep(380);
+  }else{
+    slots.forEach(s=>s.classList.add('badf'));sfx.bad();buzz([40,30,60]);vig();noShake(zone);shake(app,6);st.combo=0;st.hearts--;face('(•︵•)');
+    $$('.slot.badf .blk',main).forEach(c=>!RM&&c.animate([{transform:'rotate(0)'},{transform:'rotate(-8deg)'},{transform:'rotate(6deg)'},{transform:'rotate(-3deg)'},{transform:'none'}],{duration:450}));
+    const hs=$('#hearts');const[x,y]=center(hs);floatTxt('−1 ♥',x,y+30,'hf',900);if(!RM)hs.animate([{transform:'scale(1.6) rotate(-14deg)'},{transform:'scale(.8) rotate(8deg)'},{transform:'none'}],{duration:450});
+    if(res.mis&&!st.mis.some(m=>m.t===res.mis))st.mis.push({t:res.mis,fb:res.fb});
+    hdr();await sleep(250);
+  }
+  if(q.run)q.run(res,st.sel);
+  openSheet(res.ok,res.ok?q.explain:(res.fb||'다시 한번 생각해 봐요.'),res.answer||q.answer);
+}
+function openSheet(ok,html,answer){
+  const t=ok?['정답!','완벽해요!','좋아요!'][Math.random()*3|0]:'아쉬워요';
+  sheet.className='sheet '+(ok?'ok':'bad');
+  sheet.innerHTML=`<h3><span class="face">${ok?'(★ᴗ★)':'(•︵•)'}</span>${t}${ok&&st.combo>=2?`<em>콤보 ${st.combo}</em>`:''}</h3>${ok?`<p>${rich(html)}</p>`:`<p><b>왜 틀렸을까?</b> ${rich(html)}</p><p><b>정답</b> ${rich(answer||'')}</p>${gapsHtml(cur().br,'기초부터 보기')}<p class="small">이 문제는 레슨 끝에 한 번 더 나와요</p>`}<button class="btn${ok?'':' bad'}" id="cont">계속</button>`;
+  sfx.whoosh();
+  requestAnimationFrame(()=>{sheet.classList.add('on');app.classList.add('sheeton');$('#ft').classList.add('hide')});
+  $('#cont').onclick=()=>next(ok);
+}
+function next(ok){
+  sfx.tap();const q=st.q.shift();st.phase=0;if(!ok)st.q.push(q);
+  if(st.hearts<=0)return result(false);
+  if(!st.q.length)return result(true);
+  render();
+}
+function today(off){const d=new Date();d.setDate(d.getDate()-(off||0));return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function result(win){
+  stopSim();st.screen='result';st.busy=false;sheet.className='sheet';app.classList.remove('sheeton');$('#hd').classList.add('hide');
+  let sk=store.get('streak',0);
+  if(win){const last=store.get('last','');if(last!==today()){sk=last===today(1)?sk+1:1;store.set('streak',sk);store.set('last',today())}store.set('xp',store.get('xp',0)+st.xp)}
+  const sec=Math.round((Date.now()-st.t0)/1000),acc=st.tries?Math.round(st.right/st.tries*100):100;
+  main.innerHTML=`<div class="res"><p class="big" id="face">${win?'\\(★ᴗ★)/':'(•︵•)'}</p><h1>${win?'레슨 완료!':'하트가 다 떨어졌어요'}</h1><p class="sub">${win?`연속 ${sk}일째예요`:'아래 오개념을 한 번 읽고 다시 도전해요'}</p>
+   <div class="grid"><div class="stt"><small>획득 XP</small><span data-n="${st.xp}">0</span></div><div class="stt"><small>정확도</small><span data-n="${acc}" data-u="%">0</span></div><div class="stt"><small>최대 콤보</small><span data-n="${st.maxc}">0</span></div><div class="stt"><small>걸린 시간</small><span>${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}</span></div></div>
+   ${st.mis.length?`<div class="mis"><h2>이번에 잡아낸 오개념</h2><ul>${st.mis.map(m=>`<li><b>${m.t}</b> · ${rich(m.fb)}</li>`).join('')}</ul></div>`:`<div class="mis"><h2>오개념 0개</h2><p style="margin:0;font-size:14.5px">한 번도 안 틀렸어요. 다음 단원으로 가도 좋아요.</p></div>`}
+   ${st.gapSeen.length?`<div class="gapb"><h2>이번에 메운 기초 ${st.gapSeen.length}개</h2><p>${st.gapSeen.map(id=>BRN[id]).join(' · ')}</p></div>`:''}
+   <button class="btn ghost" id="homeb">처음으로</button></div>`;
+  $('#ft').classList.remove('hide');chk.className='btn'+(win?'':' bad');chk.textContent='다시 하기';
+  fit();$('#homeb').onclick=()=>{sfx.tap();home()};
+  if(win){sfx.win();buzz([30,50,30,50,80]);setTimeout(()=>burst(innerWidth/2,innerHeight*.25,90,null,1.7),150)}else{sfx.bad()}
+  $$('[data-n]',main).forEach((e,i)=>{const n=+e.dataset.n,u=e.dataset.u||'';if(RM||!n){e.textContent=n+u;return}let k=0;const steps=18;setTimeout(()=>{const iv=setInterval(()=>{k++;e.textContent=Math.round(n*k/steps)+u;if(k%3===0)sfx.tick();if(k>=steps){clearInterval(iv);popEl(e,1.4);sfx.snap(i)}},40)},300+i*260)});
+}
+
+/* ---------- wiring ---------- */
+chk.onclick=check;
+$('#quit').onclick=()=>{sfx.tap();home()};
+addEventListener('keydown',e=>{
+  if(st.brs.length){if(e.key==='Enter'&&document.activeElement&&!document.activeElement.closest('.brg .bo,.brg .x')){e.preventDefault();$('#brn')&&$('#brn').click()}if(e.key==='Escape')brClose();return}
+  if(e.key==='Enter'){const c=$('#cont');if(sheet.classList.contains('on')&&c){e.preventDefault();c.click()}else if(document.activeElement===document.body||document.activeElement===chk){e.preventDefault();check()}return}
+  const n=parseInt(e.key,10);if(!n||st.screen!=='lesson'||st.busy||sheet.classList.contains('on'))return;
+  const q=cur();if(q.type==='fix'&&st.phase===0){if(n<=q.lines.length)pickLine(n-1);return}
+  const b=$$('#pool .blk',main).filter(x=>!x.classList.contains('gone'))[n-1];if(!b)return;const si=st.sel.indexOf(null);if(si<0){toast('칸이 다 찼어요');return}au();fillSlot(si,b.dataset.b,b.getBoundingClientRect());
+});
+home();
+}
+</script>
+</body>
+</html>

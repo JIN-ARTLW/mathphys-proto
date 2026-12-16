@@ -1,0 +1,28 @@
+{
+  "name": "mathphys",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run check && vite build",
+    "check": "tsx scripts/build-content.ts && tsc --noEmit",
+    "content": "tsx scripts/build-content.ts",
+    "test": "vitest run",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "katex": "^0.19.1"
+  },
+  "devDependencies": {
+    "@types/js-yaml": "^4.0.9",
+    "@types/katex": "^0.16.8",
+    "@types/node": "^26.6.12",
+    "js-yaml": "^5.6.0",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vitest": "^4.1.12",
+    "zod": "^4.6.7"
+  }
+}

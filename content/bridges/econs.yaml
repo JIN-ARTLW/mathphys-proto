@@ -1,0 +1,18 @@
+# 기초 다리: 에너지 보존 증명 (궁금한 사람만)
+id: econs
+title: 합이 정말 늘 같을까? (증명)
+short: 에너지 보존 증명
+pages:
+  - 합 $E=\tfrac12 mv^2+\tfrac12 kx^2$이 <b>정말</b> 변하지 않는지 확인해 볼게요. 변하지 않는다면 시간에 대한 변화율, 즉 미분이 <b>0</b>이어야 해요.
+  - text: 도구 하나가 필요해요. $x$가 아주 조금($\Delta x$) 변하면 $x^2$은 $2x\,\Delta x$만큼 변해요. 그래서$$\dfrac{d}{dt}x^2=2x\dot{x}$$
+    bridges: [small]
+  - 같은 방법으로 $\dfrac{d}{dt}v^2=2v\dot{v}$예요. $v=\dot{x}$, $\dot{v}=\ddot{x}$를 쓰면$$\dfrac{dE}{dt}=m\dot{x}\ddot{x}+kx\dot{x}$$
+  - $\dot{x}$로 묶으면$$\dfrac{dE}{dt}=\dot{x}\,(m\ddot{x}+kx)$$
+  - 운동방정식 $m\ddot{x}=-kx$에 따르면 괄호 안 $m\ddot{x}+kx$는 정확히 <b>0</b>이에요. 그래서 $\dfrac{dE}{dt}=0$, 에너지는 변하지 않아요!
+check:
+  question: 마지막에 괄호 $(m\ddot{x}+kx)$가 0이 되는 이유는?
+  options:
+    - { text: '운동방정식 $m\ddot{x}=-kx$ 때문에', correct: true }
+    - { text: 속도가 0이라서, feedback: '속도는 양 끝에서만 0이에요. 괄호 밖의 $\dot{x}$와 상관없이, 괄호 안이 늘 0이에요.' }
+    - { text: 용수철 상수 k가 작아서, feedback: '$k$가 얼마든 상관없어요. 운동방정식을 옮기면 $m\ddot{x}+kx=0$이에요.' }
+  explain: $m\ddot{x}=-kx$를 옮기면 $m\ddot{x}+kx=0$. 운동방정식이 에너지 보존을 보장해 줘요.

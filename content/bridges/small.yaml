@@ -1,0 +1,20 @@
+# 기초 다리: 왜 (Δx)²은 무시해도 돼요?
+id: small
+title: 왜 (Δx)²은 무시해도 돼요?
+short: 아주 작은 양
+pages:
+  - $\Delta x$가 0.1이면 $(\Delta x)^2$은 0.01, $\Delta x$가 0.001이면 $(\Delta x)^2$은 0.000001이에요. $\Delta x$보다 <b>훨씬 빨리</b> 작아져요.
+  - text: 우리는 결국 $\Delta t$로 나누고 $\Delta t\to0$으로 보내요. $2x\Delta x$를 나누면 $2x\dfrac{\Delta x}{\Delta t}\to2x\dot{x}$로 남아요.
+    bridges:
+      - limit
+  - 그런데$$\dfrac{(\Delta x)^2}{\Delta t}=\Delta x\cdot\dfrac{\Delta x}{\Delta t}\to0\cdot\dot{x}=0$$그래서 "대충 무시"가 아니라 극한에서 <b>정확히 0</b>이 돼요.
+check:
+  question: $\Delta x=0.01$이면 $(\Delta x)^2$은?
+  options:
+    - text: '0.0001'
+      correct: true
+    - text: '0.02'
+      feedback: 그건 $2\Delta x$예요. 제곱은 0.01 × 0.01 = 0.0001이에요.
+    - text: '0.001'
+      feedback: 0.01 × 0.01은 소수점 아래 네 자리, 0.0001이에요.
+  explain: $\Delta x$가 작을수록 제곱은 훨씬 더 작아져요.

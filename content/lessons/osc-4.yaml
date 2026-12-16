@@ -1,0 +1,189 @@
+# 단진동 4: 얼마나 빨리 흔들릴까
+id: osc-4
+title: 얼마나 빨리 흔들릴까
+minutes: 6
+cards:
+  - id: tune
+    type: concept
+    tag: 새 개념 · 빠르기 조절
+    prompt: 슬라이더로 단단함 $k$와 질량 $m$을 바꿔 보세요. 흔들리는 빠르기가 어떻게 변하나요?
+    viz: { type: spring, height: 150, x0: 1, drag: true, autostart: true, restartOnChange: true, readout: period }
+    controls:
+      - { param: k, label: 단단함, tex: k, min: 0.25, max: 4, step: 0.25, value: 1, aria: 용수철 상수 k }
+      - { param: m, label: 질량, tex: m, min: 0.25, max: 4, step: 0.25, value: 1, aria: 질량 m }
+    steps:
+      - $k$를 키우면(단단한 용수철) 더 <b>빨리</b> 흔들려요. 세게 당기니까요.
+      - $m$을 키우면(무거운 상자) 더 <b>느리게</b> 흔들려요. 무거우면 잘 안 움직이니까요.
+      - 상자를 멀리 끌었다 놓아도 한 번 왕복하는 시간은 <b>그대로</b>예요. 아래 숫자를 보세요.
+      - 그런데 "얼마나" 빨라질까요? 이건 감으로 알 수 없어요. 이번 레슨에서 정확한 식을 찾아볼게요.
+
+  - id: faster
+    type: slots
+    tag: 감 잡기 · 빠르기
+    prompt: 상자가 더 <b>빨리</b> 흔들리게 하려면?
+    template: [slot]
+    blocks:
+      - { id: stiff, text: 더 단단한 용수철로 바꿔요 }
+      - id: heavy
+        text: 더 무거운 상자로 바꿔요
+        mis: 질량과 빠르기 관계 반대
+        fb: 무거우면 같은 힘으로도 덜 움직여서 <b>느려져요</b>.
+      - id: far
+        text: 더 멀리 끌었다 놓아요
+        mis: 진폭과 빠르기 혼동
+        fb: 멀리 끌면 더 먼 거리를 가지만 그만큼 빨리 움직여서, 한 번 왕복하는 시간은 <b>같아요</b>.
+    answers: [[stiff]]
+    answer: 더 단단한 용수철로 바꿔요
+    hints: [슬라이더로 $k$를 키웠을 때를 떠올려 보세요.]
+    explain: 단단할수록(k↑) 세게 당겨서 빨리 흔들려요. 멀리 끄는 건 빠르기에 상관없어요.
+
+  - id: solve
+    type: concept
+    tag: 새 개념 · 운동방정식 풀기
+    prompt: 운동방정식 $m\ddot{x}=-kx$를 만족하는 움직임을 찾아볼게요.
+    viz: { type: wave, height: 150, minHeight: 96, mode: slope, w: 1 }
+    controls:
+      - { param: w, label: 빠르기, tex: '\omega', min: 0.5, max: 2.5, step: 0.05, value: 1, aria: 각진동수 오메가 }
+    steps:
+      - 양변을 $m$으로 나누면$$\ddot{x}=-\dfrac{k}{m}\,x$$
+      - 뜻은 "<b>두 번 미분하면</b> 자기 자신에 (−어떤 수)를 곱한 것이 되는 움직임"이에요.
+      - text: 후보는 위의 물결 모양, $\cos$예요. 상자의 위치 그래프도 이 모양이었죠.
+        bridges: [cossin]
+      - $\cos t$를 미분하면 $-\sin t$, 한 번 더 하면 $-\cos t$예요.$$\cos t\to-\sin t\to-\cos t$$두 번 미분하니 자기 자신의 <b>−1배</b>!
+      - text: 슬라이더로 $\omega$를 키워 보세요. 물결이 $\omega$배 촘촘해지고 주황 기울기도 $\omega$배 가팔라져요. 미분할 때마다 $\omega$가 곱해져요.
+        bridges: [chain]
+      - 두 번 미분하면 $\omega$가 <b>두 번</b> 곱해져요. 그래서 $x=\cos\omega t$이면$$\ddot{x}=-\omega^2x$$
+
+  - id: match
+    type: slots
+    tag: 비교하기 · ω²
+    prompt: '운동방정식은 $\ddot{x}=-\frac{k}{m}x$, 찾은 답은 $\ddot{x}=-\omega^2x$예요. 같은 움직임이니 $x$ 앞의 수가 같아야 해요. $\omega^2$은?'
+    template: [{ tex: '\omega^2\;=' }, slot]
+    blocks:
+      - { id: km, tex: '\dfrac{k}{m}' }
+      - id: mk
+        tex: '\dfrac{m}{k}'
+        mis: 분자·분모 뒤바뀜
+        fb: 위아래가 바뀌었어요. 왼쪽 식에서 $x$ 앞은 $\dfrac{k}{m}$이에요.
+      - id: k
+        tex: k
+        mis: 질량 빠뜨림
+        fb: $m$으로 나눈 것까지 같이 옮겨야 해요. $\dfrac{k}{m}$이에요.
+    answers: [[km]]
+    answer: $\omega^2=\dfrac{k}{m}$
+    hints: [두 식에서 $x$ 앞에 있는 것끼리 같다고 놓아요.]
+    explain: 두 식의 $x$ 앞 숫자가 같으니 $\omega^2=\dfrac{k}{m}$이에요.
+
+  - id: omega
+    type: slots
+    tag: 수식 조립 · 각진동수
+    prompt: $\omega^2=\dfrac{k}{m}$이면 $\omega$는? 제곱근을 씌워 조립하세요.
+    template: [{ tex: '\omega\;=' }, sqrtfrac]
+    blocks:
+      - { id: k, tex: k }
+      - { id: m, tex: m }
+      - { id: g, tex: g }
+      - { id: A, tex: A }
+    answers: [[k, m]]
+    answer: $\omega=\sqrt{k/m}$
+    rules:
+      - has: g
+        mis: 용수철과 진자 혼동
+        fb: $g$(중력)는 용수철 식에 안 나와요. 앞 카드의 $\dfrac{k}{m}$만 써요.
+      - has: A
+        mis: 진폭과 빠르기 혼동
+        fb: $A$는 얼마나 멀리 끌었는지(진폭)예요. 멀리 끌어도 빠르기는 그대로였죠.
+    otherwise:
+      mis: 분자·분모 뒤바뀜
+      fb: 위아래가 바뀌었어요. 단단할수록($k$↑) 빨라지니까 $k$가 위예요.
+    hints:
+      - 앞 카드에서 $\omega^2=\dfrac{k}{m}$이었어요.
+      - 양변에 제곱근을 씌우면 돼요. $k$가 위, $m$이 아래.
+    explain: $\omega=\sqrt{\dfrac{k}{m}}$. 단단할수록 빠르고(k↑), 무거울수록 느린(m↑) 감과 딱 맞아요.
+    bridges: [unit]
+
+  - id: tdef
+    type: concept
+    tag: 새 개념 · 주기
+    prompt: $\omega$를 바꾸며 색칠된 구간(한 번 왕복하는 시간)이 어떻게 변하는지 보세요.
+    viz: { type: wave, height: 150, minHeight: 104, mode: period, w: 1 }
+    controls:
+      - { param: w, label: 빠르기, tex: '\omega', min: 0.5, max: 2.5, step: 0.05, value: 1, aria: 각진동수 오메가 }
+    steps:
+      - 한 번 왕복하는 데 걸리는 시간을 <b>주기</b> $T$라고 해요.
+      - text: $\cos$는 안의 각도가 $2\pi$(한 바퀴) 늘어날 때마다 처음으로 돌아와요.
+        bridges: [cossin, rad]
+      - $\cos\omega t$의 각도는 $\omega t$예요. 한 번 왕복하는 동안 $\omega T=2\pi$가 되니까$$T=\dfrac{2\pi}{\omega}$$
+      - $\omega$가 클수록 $T$는 짧아져요. 빨리 흔들릴수록 한 번 왕복이 금방 끝나요. 슬라이더로 확인해 보세요!
+      - $\omega=\sqrt{k/m}$을 넣으면$$T=2\pi\sqrt{\dfrac{m}{k}}$$
+
+  - id: period
+    type: slots
+    tag: 예측 · 주기
+    prompt: 질량을 <b>4배</b>로 늘리면 주기 $T$는 몇 배가 될까요? 고른 뒤 두 상자를 나란히 움직여 볼게요.
+    viz:
+      type: spring
+      height: 190
+      minHeight: 136
+      x0: 1
+      onAnswer: restart
+      rows:
+        - { m: 1, label: m, count: true, color: purple }
+        - { m: 4, label: 4m, count: true, color: orange }
+    template: [{ tex: "T'\\;=\\;T\\;\\times" }, slot]
+    blocks:
+      - { id: '2', tex: '2' }
+      - id: '4'
+        tex: '4'
+        mis: 제곱근 빠뜨림
+        fb: '주기에는 제곱근이 있어요: $T=2\pi\sqrt{m/k}$. $\sqrt{4}$를 계산해 보세요.'
+      - id: h
+        tex: \tfrac{1}{2}
+        mis: 질량과 주기 관계 반대
+        fb: 무거우면 <b>느려지니까</b> 한 번 왕복하는 시간은 <b>길어져요</b>.
+      - id: '1'
+        tex: '1'
+        mis: 주기가 질량과 무관하다는 오해
+        fb: 멀리 끄는 것(진폭)과 달리 질량은 주기를 바꿔요.
+    answers: [['2']]
+    answer: $\sqrt{4}=2$배
+    hints:
+      - $T=2\pi\sqrt{m/k}$예요.
+      - $m$이 4배면 $\sqrt{m}$은 $\sqrt{4}$배예요.
+    explain: $\sqrt{4}=2$배. 가벼운 상자가 두 번 왕복할 때 무거운 상자는 한 번 왕복해요.
+    bridges: [rad]
+
+  - id: fix
+    type: fix
+    tag: 틀린 줄 찾기 · 복습
+    prompt: 친구가 $\omega$를 구했는데 한 줄이 틀렸어요. 틀린 줄을 탭하세요.
+    lines:
+      - m\ddot{x}=-kx
+      - \ddot{x}=-\tfrac{k}{m}\,x
+      - x=A\cos(\omega t)\ \text{로 두면}
+      - \ddot{x}=-\omega^2x
+      - \therefore\ \omega^2=\tfrac{m}{k}
+    wrongLine: 5
+    wrongPick:
+      fb: 그 줄은 맞아요. 방금 구한 $\omega^2=\dfrac{k}{m}$과 비교해 보세요.
+      answer: 5번 줄 ($\omega^2=m/k$ → 위아래가 뒤집혔어요)
+    hints:
+      - 방금 구한 $\omega^2=\dfrac{k}{m}$과 다른 줄이 있어요.
+      - 2번 줄과 4번 줄의 $x$ 앞 숫자를 비교해 보세요.
+    repair:
+      prompt: 찾았어요! 그 줄을 올바르게 고쳐 주세요.
+      template: [{ tex: '\therefore\ \omega^2\;=' }, slot]
+      blocks:
+        - { id: km1, tex: '\dfrac{k}{m}' }
+        - id: mk
+          tex: '\dfrac{m}{k}'
+          mis: 분자·분모 뒤바뀜
+          fb: 그게 원래 틀린 식이에요. 2번 줄에서 $x$ 앞을 보세요.
+        - id: sq
+          tex: '\sqrt{k/m}'
+          mis: ω와 ω² 혼동
+          fb: 그건 $\omega$예요. 이 줄은 $\omega^2$을 구하고 있어요.
+      answers: [[km1]]
+      answer: $\omega^2=k/m$
+      hints: ['2번 줄에서 $x$ 앞은 $\dfrac{k}{m}$이에요.']
+      explain: 2번과 4번 줄을 비교하면 $\omega^2=\dfrac{k}{m}$. 한 줄씩 비교하면 실수를 잡을 수 있어요.

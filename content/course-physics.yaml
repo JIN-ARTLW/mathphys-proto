@@ -1,0 +1,20 @@
+# 물리 과정: 단원 → 레슨 순서. 레슨 파일이 아직 없으면 앱에서 "준비 중"으로 잠겨 보여요.
+id: physics
+title: 물리
+units:
+  - id: shm
+    title: 단진동
+    tag: 고전역학 · 1단원
+    lessons:
+      - { id: osc-1, title: 용수철의 힘 }
+      - { id: osc-2, title: 속도 = 기울기 }
+      - { id: osc-3, title: 가속도와 운동방정식 }
+      - { id: osc-4, title: 얼마나 빨리 흔들릴까 }
+      - { id: osc-5, title: 에너지, short: B }
+  - id: damp
+    title: 감쇠와 공명
+    tag: 고전역학 · 2단원
+    lessons:
+      - { id: damp-1, title: 감쇠 진동 }
+      - { id: damp-2, title: 강제 진동 · 공명 }
+      - { id: damp-boss, title: 보스 · 결합 진동, short: B }

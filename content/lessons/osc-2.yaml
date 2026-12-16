@@ -1,0 +1,139 @@
+# 단진동 2: 속도 = 기울기
+id: osc-2
+title: 속도 = 기울기
+minutes: 5
+cards:
+  - id: avg
+    type: concept
+    tag: 새 개념 · 평균 속도
+    prompt: 상자가 얼마나 빠른지 숫자로 나타내 볼게요. 먼저 쉬운 예부터!
+    steps:
+      - 자동차가 <b>2초</b> 동안 <b>6m</b> 갔어요. 1초에 몇 m씩 갔을까요?$$6\div2=3$$1초에 3m, 즉 <b>초속 3m</b>예요.
+      - 이게 <b>평균 속도</b>예요.$$\text{속도}=\dfrac{\text{움직인 거리}}{\text{걸린 시간}}$$
+      - 물리에서는 "얼마나 변했나"를 $\Delta$(델타)로 써요. 움직인 거리는 $\Delta x$, 걸린 시간은 $\Delta t$예요.
+      - 그래서 평균 속도는 이렇게 써요. 위의 말과 똑같은 뜻이에요.$$\bar{v}=\dfrac{\Delta x}{\Delta t}$$
+
+  - id: avgq
+    type: slots
+    tag: 계산 · 평균 속도
+    prompt: 상자가 <b>4초</b> 동안 <b>12m</b> 갔어요. 평균 속도는?
+    template: [{ tex: '\bar{v}=' }, slot, { text: 'm/s' }]
+    blocks:
+      - { id: '3', tex: '3' }
+      - id: '48'
+        tex: '48'
+        mis: 곱하기와 나누기 혼동
+        fb: 속도는 거리 <b>÷</b> 시간이에요. $12\div4$를 계산해 보세요.
+      - id: inv
+        tex: \tfrac{1}{3}
+        mis: 나누는 순서 뒤집힘
+        fb: $4\div12$는 "1m 가는 데 몇 초"예요. 속도는 "1초에 몇 m"라서 거리를 시간으로 나눠요.
+      - id: '8'
+        tex: '8'
+        mis: 빼기로 계산
+        fb: 빼는 게 아니라 <b>나눠요</b>. 거리 ÷ 시간.
+    answers: [['3']]
+    answer: $12\div4=3$ m/s
+    hints: [거리 ÷ 시간이에요.]
+    explain: $\bar{v}=\dfrac{\Delta x}{\Delta t}=\dfrac{12}{4}=3$. 1초에 3m씩 갔어요.
+
+  - id: graph
+    type: concept
+    tag: 새 개념 · 속도 = 기울기
+    prompt: 상자의 <b>위치</b>를 시간에 따라 그린 그래프예요. 왼쪽 막대의 상자가 실제 위치예요. 보라 점을 끌어 보세요.
+    viz: { type: graph, height: 200, minHeight: 96, fn: cos, label: x, color: blue, rail: true, t0: 1, dt: 1.5 }
+    controls:
+      - { param: dt, label: 간격, tex: '\Delta t', min: 0.02, max: 2, step: 0.01, value: 1.5, aria: 시간 간격 }
+    steps:
+      - 그래프 위의 두 점을 보라 직선이 잇고 있어요. <b>가로</b>로 간 만큼이 걸린 시간 $\Delta t$예요.
+      - <b>세로</b>로 간 만큼은 움직인 거리 $\Delta x$예요.
+      - text: 그러니까 평균 속도 $\dfrac{\Delta x}{\Delta t}$는 "세로 ÷ 가로", 이 직선의 <b>기울기</b>예요.
+        bridges: [slope]
+      - 직선이 <b>가파를수록</b> 짧은 시간에 많이 움직인 거니까 <b>빨라요</b>.
+      - <b>오르막</b>이면 위치가 커지니까 속도가 +, <b>내리막</b>이면 위치가 작아지니까 속도가 −예요.
+
+  - id: down
+    type: slots
+    tag: 감 잡기 · 기울기의 부호
+    prompt: 위치 그래프가 <b>내리막</b>인 구간이에요. 이때 상자의 속도는?
+    template: [{ text: '속도는' }, slot]
+    blocks:
+      - { id: neg, text: '−(음수)' }
+      - id: pos
+        text: '+(양수)'
+        mis: 기울기의 부호
+        fb: 내리막이면 시간이 갈수록 위치 $x$가 <b>작아져요</b>. 그래서 $\Delta x$가 −, 속도도 −예요.
+      - id: zero
+        text: '0'
+        mis: 기울기의 부호
+        fb: 위치가 변하고 있으니 움직이는 중이에요. 0은 그래프가 <b>평평한</b> 곳이에요.
+    answers: [[neg]]
+    answer: −(음수)
+    hints: [내리막이면 위치는 커지나요, 작아지나요?]
+    explain: 내리막 = 위치가 줄어듦 = 속도가 −. 상자가 왼쪽으로 가는 중이에요.
+
+  - id: instant
+    type: concept
+    tag: 새 개념 · 순간 속도와 미분
+    prompt: 그런데 평균 속도는 구간 <b>전체</b>의 빠르기예요. <b>바로 그 순간</b>의 빠르기는 어떻게 알까요?
+    viz: { type: graph, height: 200, minHeight: 96, fn: cos, label: x, color: blue, rail: true, t0: 1, dt: 1.5 }
+    controls:
+      - { param: dt, label: 간격, tex: '\Delta t', min: 0.02, max: 2, step: 0.01, value: 1.5, aria: 시간 간격 }
+    steps:
+      - 구간이 짧을수록 "그 순간"에 가까워져요. 그래서 $\Delta t$를 점점 줄여 볼게요.
+      - text: 보세요! 구간이 아주 짧아지자 보라 직선이 <b>주황 점선</b>과 겹쳤어요.
+        do: shrinkDt
+      - 주황 점선은 그 점에서 곡선에 살짝 닿기만 하는 직선, <b>접선</b>이에요.
+      - 그래서 <b>순간 속도 = 접선의 기울기</b>예요.
+      - text: 이렇게 구간을 0에 한없이 가깝게 줄여서 기울기를 구하는 걸 <b>미분</b>이라고 해요.
+        bridges: [limit]
+      - 기호로는 이렇게 써요. 외울 필요 없어요. 방금 한 걸 짧게 쓴 것뿐이에요.$$v=\dfrac{dx}{dt}=\dot{x}$$점 하나($\dot{x}$)가 "한 번 미분"이라는 표시예요.
+
+  - id: vdef
+    type: slots
+    tag: 빈칸 채우기 · 순간 속도
+    prompt: 순간 속도는 $\Delta t$를 0으로 줄인 기울기예요. 빈칸을 채우세요.
+    template: [{ tex: 'v\;=\;\lim_{\Delta t\to 0}' }, frac]
+    blocks:
+      - { id: dx, tex: '\Delta x' }
+      - { id: dt, tex: '\Delta t' }
+      - { id: x, tex: x }
+      - { id: t, tex: t }
+    answers: [[dx, dt]]
+    answer: $v=\lim_{\Delta t\to 0}\dfrac{\Delta x}{\Delta t}$
+    rules:
+      - is: [dt, dx]
+        mis: 기울기 뒤집힘
+        fb: 위아래가 바뀌었어요. 속도는 "1초에 몇 m"라서 거리 $\Delta x$가 위, 시간 $\Delta t$가 아래예요.
+    otherwise:
+      mis: 위치와 변화량 혼동
+      fb: $x$나 $t$는 "지금 어디, 지금 몇 초"일 뿐이에요. 속도는 <b>변한 양</b>($\Delta$)끼리 나눠요.
+    hints:
+      - 평균 속도는 거리 ÷ 시간, $\dfrac{\Delta x}{\Delta t}$였어요.
+      - $\lim_{\Delta t\to0}$는 "$\Delta t$를 0에 가깝게 줄이면"이라는 뜻이에요. 나머지는 평균 속도와 같아요.
+    explain: 평균 속도 $\dfrac{\Delta x}{\Delta t}$에서 $\Delta t$를 0으로 줄이면 순간 속도예요. $v=\dfrac{dx}{dt}=\dot{x}$
+    bridges: [slope, limit]
+
+  - id: flat
+    type: slots
+    tag: 그래프 읽기 · 꼭대기
+    prompt: 보라 점이 곡선의 <b>꼭대기</b>에 있어요. 상자가 가장 멀리 간 순간이에요. 이때 속도는?
+    viz: { type: graph, height: 170, minHeight: 120, fn: sin, label: x, color: blue, rail: true, t0: 1.5708, dt: 0.02, hide: true, onAnswer: reveal }
+    template: [{ text: '이 순간 속도는' }, slot]
+    blocks:
+      - { id: zero, text: 0이에요 }
+      - id: max
+        text: 가장 빨라요
+        mis: 위치 크기와 속도 혼동
+        fb: 멀리 갔다고 빠른 게 아니에요. 속도는 그래프의 <b>높이</b>가 아니라 <b>기울기</b>예요. 꼭대기는 평평해요.
+      - id: neg
+        text: 음수예요
+        mis: 순간과 구간 혼동
+        fb: 꼭대기를 <b>지나고 나면</b> 내려가서 음수가 돼요. 하지만 꼭대기 그 순간엔 올라가지도 내려가지도 않아요.
+    answers: [[zero]]
+    answer: 0이에요 (꼭대기는 평평해요)
+    hints:
+      - 속도는 그래프의 높이였나요, 기울기였나요?
+      - 꼭대기에 닿는 접선을 머릿속으로 그어 보세요. 기울어졌나요?
+    explain: 꼭대기의 접선은 수평 → 기울기 0 → 속도 0. 상자가 끝에서 <b>잠깐 멈췄다</b> 돌아오는 순간이에요.
+    bridges: [slope]

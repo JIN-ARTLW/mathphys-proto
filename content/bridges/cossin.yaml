@@ -1,0 +1,34 @@
+# 기초 다리: cos, sin이 뭐예요?
+id: cossin
+title: cos, sin이 뭐예요?
+short: cos·sin
+viz:
+  type: circle
+  height: 150
+  a: 1.05
+  arc: false
+controls:
+  - param: a
+    label: 돌린 각도
+    tex: \theta
+    min: 0
+    max: 6.28
+    step: 0.01
+    value: 1.05
+    aria: 각도 세타
+pages:
+  - text: 반지름 1인 원 위의 점을 각도 $\theta$만큼 돌려요. 그 점의 <b>가로 위치</b>가 $\cos\theta$(주황), <b>세로 위치</b>가 $\sin\theta$(초록)예요. 슬라이더로 돌려 보세요.
+    bridges:
+      - rad
+  - 한 바퀴 돌리는 동안 가로 위치 $\cos\theta$는 1 → 0 → −1 → 0 → 1로 왔다 갔다 해요. 용수철 상자처럼요!
+  - 그래서 왔다 갔다 하는 운동은 거의 다 $\cos$, $\sin$으로 써요. 값은 반지름이 1이니까 언제나 −1부터 1 사이예요.
+check:
+  question: $\cos\theta$의 값이 될 수 <b>없는</b> 것은?
+  options:
+    - text: '2'
+      correct: true
+    - text: '0'
+      feedback: 점을 위쪽 끝(90°)까지 돌리면 가로 위치가 0이에요. 그러니 0은 될 수 있어요.
+    - text: −1
+      feedback: 반 바퀴 돌리면 점이 왼쪽 끝이라 가로 위치가 −1이에요.
+  explain: 반지름이 1인 원 위의 가로 위치라서 −1보다 작거나 1보다 클 수 없어요.

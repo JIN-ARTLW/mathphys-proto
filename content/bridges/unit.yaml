@@ -1,0 +1,18 @@
+# 기초 다리: N(뉴턴), 단위가 뭐예요?
+id: unit
+title: N(뉴턴), 단위가 뭐예요?
+short: 단위
+pages:
+  - 힘의 단위 N(뉴턴)은 $F=ma$에서 나왔어요. 1 kg을 1 m/s²로 가속하는 힘이 1 N이에요.$$\mathrm{N}=\mathrm{kg\cdot m/s^2}$$
+  - 용수철 상수 $k$는 "1 m 늘릴 때 필요한 힘"이라 단위가 N/m예요. N을 풀어 쓰면 kg/s²이에요.
+  - 그러면 $\dfrac{k}{m}$의 단위는 (kg/s²) ÷ kg = 1/s², 제곱근을 씌우면 1/s예요. $\omega$는 "1초에 몇 라디안"이라 1/s가 맞아요. 단위가 맞는지 보면 식이 틀렸는지 빠르게 확인할 수 있어요.
+check:
+  question: 용수철 상수 $k$의 단위는?
+  options:
+    - text: N/m
+      correct: true
+    - text: 'N'
+      feedback: $k$는 1 m 늘릴 때 필요한 힘이라 힘(N)을 길이(m)로 나눠요.
+    - text: m/N
+      feedback: 반대예요. 힘 ÷ 길이, 즉 N/m예요.
+  explain: 힘 ÷ 늘어난 길이라서 N/m예요.
