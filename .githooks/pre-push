@@ -1,0 +1,19 @@
+#!/bin/sh
+# Nothing reaches GitHub unless the whole check passes: content, types, unit tests.
+# Also refuses to push commits whose author/committer email is not a noreply address.
+. "$(dirname "$0")/_lib.sh"
+
+zero=0000000000000000000000000000000000000000
+while read -r _lref lsha _rref rsha; do
+  [ "$lsha" = "$zero" ] && continue                       # branch delete
+  if [ "$rsha" = "$zero" ]; then range="$lsha --not --remotes"; else range="$rsha..$lsha"; fi
+  bad=$(git log --format='%h %ae %ce' $range | grep -v '@users.noreply.github.com [^ ]*@users.noreply.github.com$' || true)
+  [ -n "$bad" ] && fail "noreply가 아닌 이메일이 든 커밋이 있어요:
+$bad"
+done
+
+echo "▶ push 전 검사: 콘텐츠 · 타입 · 테스트" >&2
+"$BIN"/tsx scripts/build-content.ts >/dev/null || fail "콘텐츠 검사 실패 (npm run content)"
+"$BIN"/tsc --noEmit                            || fail "타입 검사 실패 (npx tsc --noEmit)"
+"$BIN"/vitest run --reporter=dot >/dev/null    || fail "테스트 실패 (npm test)"
+echo "✓ push 전 검사 통과" >&2

@@ -1,0 +1,32 @@
+#!/bin/sh
+# 1) commit identity must be a GitHub noreply address (personal email never enters history)
+# 2) a commit touches either the content side (학습부) or the engine side (구동부), never both
+# 3) content commits must pass the content check
+#
+# Bypass rule 2 for one commit (e.g. a new card type plus its first use):  ALLOW_MIXED=1 git commit ...
+. "$(dirname "$0")/_lib.sh"
+
+email=$(git config user.email)
+case "$email" in
+  *@users.noreply.github.com) ;;
+  *) fail "user.email이 GitHub noreply 주소가 아니에요 ($email). 이 저장소에서: git config user.email <id>+<login>@users.noreply.github.com" ;;
+esac
+
+staged=$(git diff --cached --name-only --diff-filter=ACDMRT)
+[ -z "$staged" ] && exit 0
+
+content=$(printf '%s\n' "$staged" | grep -E "$CONTENT_RE" || true)
+engine=$(printf '%s\n' "$staged" | grep -vE "$CONTENT_RE" || true)
+
+if [ -n "$content" ] && [ -n "$engine" ] && [ "${ALLOW_MIXED:-0}" != "1" ]; then
+  echo "✗ 학습부(content)와 구동부(engine) 변경이 한 커밋에 섞여 있어요. 나눠서 커밋해 주세요." >&2
+  echo "  학습부:" >&2; printf '    %s\n' $content >&2
+  echo "  구동부:" >&2; printf '    %s\n' $engine >&2
+  echo "  (정말 한 커밋이어야 하면: ALLOW_MIXED=1 git commit ...)" >&2
+  exit 1
+fi
+
+if [ -n "$content" ]; then
+  "$BIN"/tsx scripts/build-content.ts >/dev/null || fail "콘텐츠 검사 실패 — npm run content 로 자세히 보세요"
+fi
+exit 0

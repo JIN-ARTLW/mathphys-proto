@@ -45,6 +45,24 @@ src/main.ts ─▶ screens/ (home · lesson · result) ─▶ cards/ (one module
 
 **Native app (later):** call `storage.use(...)` and `haptics.use(...)` with Capacitor's Preferences and Haptics. Nothing else changes.
 
+## Version control and backup
+
+Run once per clone (after `npm ci`):
+
+```sh
+git config core.hooksPath .githooks
+git config user.email <id>+<login>@users.noreply.github.com   # gh api user --jq .id
+git config backup.dir E:/backup/mathphys-proto                 # optional, per machine
+```
+
+| Hook | What it guards |
+|---|---|
+| `pre-commit` | Author email must be a GitHub noreply address. A commit changes **either** content (`content/`, `CONTENT_GUIDE.md`) **or** the engine (everything else), never both — `ALLOW_MIXED=1 git commit` for the rare exception. Content commits must pass the content check. |
+| `pre-push` | Content check + `tsc` + unit tests must pass, and no pushed commit may carry a non-noreply email. |
+| `post-commit` | Writes a full `git bundle` (all branches and tags) to `backup.dir`, keeping the newest 30. Restore with `git clone <bundle>`. Skipped quietly when unset or the drive is unplugged. |
+
+Engine changes that a content change depends on (new card type, new viz) go in first, in their own commit; the content that uses them follows.
+
 ## Rules
 
 - **No scrolling.** Every screen fits inside 375×580. When it overflows, `fit()` steps down to the denser `t1` and `t2` layouts. A canvas uses `height`/`minHeight` to shrink first.

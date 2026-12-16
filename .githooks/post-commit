@@ -1,0 +1,21 @@
+#!/bin/sh
+# Off-GitHub backup: after every commit, write a full git bundle (all branches and tags)
+# to the folder in `git config backup.dir`, keeping the newest $KEEP bundles.
+# Not set, or the drive is unplugged → skipped quietly; the commit is never blocked.
+#
+#   git config backup.dir E:/backup/mathphys-proto      (per machine, not committed)
+#   restore:  git clone <bundle> mathphys-proto
+KEEP=30
+. "$(dirname "$0")/_lib.sh"
+
+dir=$(git config --get backup.dir) || exit 0
+mkdir -p "$dir" 2>/dev/null || { echo "! 백업 건너뜀: $dir 에 쓸 수 없어요 (드라이브 연결 확인)" >&2; exit 0; }
+
+name="mathphys-proto-$(date +%Y%m%d-%H%M%S)-$(git rev-parse --short HEAD).bundle"
+if git bundle create "$dir/$name" --all >/dev/null 2>&1; then
+  echo "✓ 백업: $dir/$name" >&2
+  ls -1t "$dir"/mathphys-proto-*.bundle 2>/dev/null | tail -n +$((KEEP + 1)) | while read -r old; do rm -f "$old"; done
+else
+  echo "! 백업 실패: $dir/$name" >&2
+fi
+exit 0
